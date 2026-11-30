@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Changed
+- The bot is now assembled from plugins (`src/plugin/`, `src/standard-plugins/`). Processes, creep roles, spawn roles and container services are declared by plugins instead of `src/main.ts` and `src/container-factory.ts`. Bot behavior is unchanged.
+- `src/plugins.local.ts` (created from `plugins.local.example.ts` on build) can install additional plugins after the standard ones.
+- The `onGlobalReset`, `onTick` and `onTickLate` settings were removed; use plugin hooks (`hooks.onGlobalReset`, `hooks.beforeCreeps`, `hooks.afterCreeps`) instead.
+- `hivemindBot.describe()` can be called in the console to list everything the bot runs.
+
 ## [3.0.0] - 2026-01-06
 ### Added
 - Only deserialize `Memory` on a global reset to save CPU (memhack).

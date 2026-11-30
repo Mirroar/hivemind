@@ -54,6 +54,7 @@ Your best bet for finding up-to-date information on setting up a private server 
    ```
    cp settings.local.example.ts src/settings.local.ts
    cp relations.local.example.ts src/relations.local.ts
+   cp plugins.local.example.ts src/plugins.local.ts
    ```
 4. **Transpile TypeScript to JavaScript**:
    ```

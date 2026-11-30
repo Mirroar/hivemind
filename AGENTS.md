@@ -30,14 +30,15 @@ node --version  # Should output v16.x.x
 ```
 
 ### **Required Local Configuration Files**
-The build will fail without these files. They must be created **before** building:
+The build will fail without these files. `npm run build` creates missing ones automatically (`prebuild`), or create them **before** building:
 
 ```bash
 cp settings.local.example.ts src/settings.local.ts
 cp relations.local.example.ts src/relations.local.ts
+cp plugins.local.example.ts src/plugins.local.ts
 ```
 
-These files allow users to customize bot behavior and diplomatic relations. They are in `.gitignore` and should NOT be committed.
+These files allow users to customize bot behavior, diplomatic relations and to install additional plugins. They are in `.gitignore` and should NOT be committed.
 
 ---
 
@@ -102,12 +103,15 @@ npm test
 - `Gruntfile.example.js` - Example Grunt config for deploying to Screeps servers
 - `settings.local.example.ts` - Example settings customization
 - `relations.local.example.ts` - Example diplomatic relations config
+- `plugins.local.example.ts` - Example list of additional plugins to install after the standard ones
 - `.gitignore` - Excludes `src/*.local.ts`, `dist/`, `node_modules/`, `screeps.json`
 
 ### Source Code Organization (`/src`)
 
 **Main Entry Point:**
-- `src/main.ts` - Application entry point, imports all processes and prototypes
+- `src/main.ts` - Application entry point; imports prototypes and calls `createBot()` with the standard plugins plus `src/plugins.local.ts`
+- `src/plugin/` - Plugin API: `Plugin`/`ProcessSpec` types, plugin resolver, `createBot()` (global reset sequence and phased tick loop)
+- `src/standard-plugins/` - The standard bot as plugins (`standard.base`, `standard.strategy`, `standard.empire`): container services, creep roles, spawn roles, processes
 
 **Core Bot Logic:**
 - `src/hivemind.ts` - Core kernel/process scheduler
@@ -180,13 +184,19 @@ Runs on every push:
 
 ### Adding New Processes
 1. Create new file in `src/process/` or appropriate subdirectory
-2. Import and register in `src/main.ts`
+2. Add a `ProcessSpec` to the `processes` list of a plugin in `src/standard-plugins/` (choose `phase`, `priority`, `interval` and optionally `when`). Order within a phase is plugin order, then declaration order. A later plugin can replace a process by using the same `id`.
 3. Follow existing process structure (extend base `Process` class)
 
 ### Adding New Creep Roles
 1. Create role behavior file in `src/role/`
 2. Create spawn logic in `src/spawn-role/`
-3. Register in appropriate manager
+3. Add both to `creepRoles` / `spawnRoles` of a plugin in `src/standard-plugins/`
+
+### Verifying Refactorings
+- `node scripts/check-manifest.cjs` compares the bundle (`dist/manifest.json`, marker strings in `dist/main.js`) with the baseline in `scripts/baseline/`. Run after `npm run build`. Update `scripts/baseline/moves.json` when modules are deliberately moved or removed.
+- `node scripts/check-plugins.cjs` checks the plugin resolver logic.
+- `npm run check` runs both.
+- In the game console, `hivemindBot.describe()` lists plugins, phases, processes, roles and services in execution order.
 
 ---
 
@@ -199,7 +209,7 @@ Runs on every push:
 
 ### Issue: Build fails with "Cannot find module 'settings.local'"
 **Cause:** Missing required local configuration files  
-**Fix:** Copy example files: `cp settings.local.example.ts src/settings.local.ts && cp relations.local.example.ts src/relations.local.ts`
+**Fix:** Copy example files: `cp settings.local.example.ts src/settings.local.ts && cp relations.local.example.ts src/relations.local.ts && cp plugins.local.example.ts src/plugins.local.ts`
 
 ### Issue: Circular dependency warnings during build
 **Status:** Known issue, does not break functionality  
@@ -252,6 +262,7 @@ Avoid using FIND_ calls if at all possible. A lot of data is already aggregated 
 source /home/runner/.nvm/nvm.sh && nvm use 16
 cp settings.local.example.ts src/settings.local.ts
 cp relations.local.example.ts src/relations.local.ts
+cp plugins.local.example.ts src/plugins.local.ts
 
 # Standard workflow
 npm install     # Install dependencies (~5-10 sec)
