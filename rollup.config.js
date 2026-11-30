@@ -4,6 +4,7 @@ import resolve from '@rollup/plugin-node-resolve';
 import screeps from 'rollup-plugin-screeps';
 import { terser } from 'rollup-plugin-terser';
 import typescript from 'rollup-plugin-typescript2';
+import manifest from './scripts/rollup-plugin-manifest.js';
 
 let cfg;
 const dest = process.env.DEST;
@@ -33,6 +34,7 @@ export default {
 			},
 			compress: false
 		}),
+		manifest(),
 		screeps({config: cfg, dryRun: cfg == null}),
 	],
 };

@@ -10,3 +10,5 @@ screeps.json
 .nyc_output
 .tscache
 .vscode
+
+scripts/baseline/*.local.json
