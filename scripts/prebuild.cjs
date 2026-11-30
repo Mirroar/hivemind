@@ -20,6 +20,10 @@ const files = [
 		example: 'relations.local.example.ts',
 		target: 'src/relations.local.ts',
 	},
+	{
+		example: 'plugins.local.example.ts',
+		target: 'src/plugins.local.ts',
+	},
 ];
 
 for (const file of files) {

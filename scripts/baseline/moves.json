@@ -1,1 +1,13 @@
-{ "removed": ["src/container-factory.ts"], "addedPrefixes": ["src/plugin/", "src/standard-plugins/", "src/plugins.local.ts"] }
+{
+ "removed": [
+  "src/container-factory.ts"
+ ],
+ "addedPrefixes": [
+  "src/plugin/",
+  "src/standard-plugins/",
+  "src/plugins.local.ts"
+ ],
+ "markerMinimums": {
+  "SpawnManager": 6
+ }
+}

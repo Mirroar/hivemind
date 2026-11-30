@@ -1,7 +1,7 @@
-import type {Plugin} from 'plugin/types';
 import {standardBase} from './base';
 import {standardEmpire} from './empire';
 import {standardStrategy} from './strategy';
+import type {Plugin} from 'plugin/types';
 
 /**
  * The plugins that make up the standard bot, in installation order.

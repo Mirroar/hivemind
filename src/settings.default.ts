@@ -181,10 +181,6 @@ const settings: SettingsObject = {
 	allowBuyingPixels: false,
 	allowSellingPower: true,
 	allowSellingOps: true,
-
-	// Script hooks:
-	onGlobalReset: null,
-	onTick: null,
 };
 
 export default settings;

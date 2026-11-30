@@ -74,6 +74,7 @@
 				"error",
 				{
 					"ignore": [
+						"plugins.local",
 						"relations.local",
 						"settings.local"
 					]

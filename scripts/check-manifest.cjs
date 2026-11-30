@@ -13,7 +13,8 @@
  * - manifest.local.json / markers.local.json: gitignored, include private modules
  *   and strings. If present, they are used in addition to the public ones.
  * - moves.json: `removed` module ids that may vanish, `addedPrefixes` of modules
- *   that may appear.
+ *   that may appear, `markerMinimums` to lower the expected count of a marker
+ *   whose references were deliberately consolidated.
  */
 
 const fs = require('fs');
@@ -127,7 +128,8 @@ if (deviation > tolerance) {
 const markers = useLocal ? [...publicMarkers, ...localMarkers] : publicMarkers;
 for (const marker of markers) {
 	const count = countMarker(bundle, marker);
-	const expected = useLocal ? (baseline.markerCounts[marker] || 1) : 1;
+	const override = (moves.markerMinimums || {})[marker];
+	const expected = override === undefined ? (useLocal ? (baseline.markerCounts[marker] || 1) : 1) : override;
 	if (count < expected) {
 		failures.push('Marker "' + marker + '" occurs ' + count + ' times, expected at least ' + expected);
 	}

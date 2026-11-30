@@ -1,4 +1,5 @@
-import {PROCESS_PRIORITY_HIGH, PROCESS_PRIORITY_LOW} from 'hivemind';
+import {shardHasEstablishedRooms, shardHasRooms} from './shard-state';
+import hivemind, {PROCESS_PRIORITY_HIGH, PROCESS_PRIORITY_LOW} from 'hivemind';
 import {definePlugin} from 'plugin/types';
 import CleanupProcess from 'process/cleanup';
 import DepositMiningProcess from 'process/strategy/deposits';
@@ -8,8 +9,6 @@ import PlayerIntelProcess from 'process/player-intel';
 import PowerMiningProcess from 'process/strategy/power';
 import ReclaimProcess from 'process/strategy/reclaim';
 import RemoteMiningProcess from 'process/strategy/mining';
-import {shardHasEstablishedRooms, shardHasRooms} from './shard-state';
-import hivemind from 'hivemind';
 
 /**
  * Shard-level strategy: expansion, remote mining, power and deposit mining.

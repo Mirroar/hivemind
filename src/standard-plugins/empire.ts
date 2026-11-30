@@ -1,3 +1,4 @@
+import {shardHasEstablishedRooms} from './shard-state';
 import hivemind, {PROCESS_PRIORITY_LOW} from 'hivemind';
 import {definePlugin} from 'plugin/types';
 import ManagePowerCreepsProcess from 'process/power-creeps/manage';
@@ -5,7 +6,6 @@ import ReportProcess from 'process/report';
 import ResourcesProcess from 'process/resources';
 import SpawnPowerCreepsProcess from 'process/power-creeps/spawn';
 import TradeProcess from 'process/trade';
-import {shardHasEstablishedRooms} from './shard-state';
 
 /**
  * Empire-wide management: trade, resource balancing, reports, power creeps.
