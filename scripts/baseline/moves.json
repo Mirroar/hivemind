@@ -5,6 +5,8 @@
  "addedPrefixes": [
   "src/plugin/",
   "src/standard-plugins/",
+  "src/policy/",
+  "src/warmind.local/",
   "src/plugins.local.ts"
  ],
  "markerMinimums": {

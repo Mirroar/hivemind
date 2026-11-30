@@ -10,5 +10,6 @@
  "CombatManager", "CreepManager", "HelpReport", "FunnelManager", "LabManager", "NavMesh", "PlayerIntelManager",
  "ProcessReport", "ReclaimManager", "RemoteMinePrioritizer", "RemotePathManager", "ReportManager",
  "ResourceInformation", "ResourceLevelManager", "ResourcesReport", "RolesReport", "RoomSignGenerator",
- "RoomSignManager", "RoomsReport", "RoomStatus", "SpawnManager", "SquadManager", "TradeRouteManager", "TrafficManager"
+ "RoomSignManager", "RoomsReport", "RoomStatus", "SpawnManager", "SquadManager", "TradeRouteManager", "TrafficManager",
+ "RoomPolicy", "ShardPolicy"
 ]
