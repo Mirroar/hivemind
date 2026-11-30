@@ -1,5 +1,6 @@
 import defaultSettings from 'settings.default';
 import localSettings from 'settings.local';
+import {mergeSettings} from 'plugin/resolve';
 
 declare global {
 	interface SettingsObject {
@@ -88,6 +89,7 @@ declare global {
 
 class SettingsManager {
 	values: SettingsObject;
+	private readonly pluginLayers: Array<Partial<SettingsObject>> = [];
 
 	/**
 	 * Creates a new SettingsManager instance.
@@ -95,24 +97,21 @@ class SettingsManager {
 	 * Settings values will be loaded from files an memory at this point.
 	 */
 	constructor() {
-		// Load base settings.
-		this.values = defaultSettings;
+		this.rebuild();
+	}
 
-		// Add user settings from file.
-		if (localSettings) {
-			_.each(localSettings, (value, key) => {
-				this.values[key] = value;
-			});
-		}
-
-		// Add user settings from memory.
-		if (Memory.hivemind?.settings) {
-			_.each(Memory.hivemind.settings, (value: unknown, key) => {
-				if (typeof this.values[key] === 'undefined') return;
-
-				this.values[key] = value;
-			});
-		}
+	/**
+	 * Adds default values provided by a plugin.
+	 *
+	 * Plugin values override `settings.default`, but are overridden by
+	 * `settings.local` and by values stored in memory.
+	 *
+	 * @param {object} layer
+	 *   Settings provided by a plugin.
+	 */
+	addPluginSettings(layer: Partial<SettingsObject>) {
+		this.pluginLayers.push(layer);
+		this.rebuild();
 	}
 
 	/**
@@ -158,6 +157,25 @@ class SettingsManager {
 		if (!Memory.hivemind.settings) return;
 
 		delete Memory.hivemind.settings[key];
+	}
+
+	/**
+	 * Calculates current values from all sources.
+	 *
+	 * Order of precedence (later wins): default settings, plugin settings,
+	 * local settings file, memory overrides.
+	 */
+	private rebuild() {
+		this.values = mergeSettings([defaultSettings, ...this.pluginLayers, localSettings]) as SettingsObject;
+
+		// Add user settings from memory.
+		if (Memory.hivemind?.settings) {
+			_.each(Memory.hivemind.settings, (value: unknown, key) => {
+				if (typeof this.values[key] === 'undefined') return;
+
+				this.values[key] = value;
+			});
+		}
 	}
 }
 

@@ -1,1 +1,1 @@
-{ "removed": [], "addedPrefixes": [] }
+{ "removed": ["src/container-factory.ts"], "addedPrefixes": ["src/plugin/", "src/standard-plugins/", "src/plugins.local.ts"] }
