@@ -5,7 +5,6 @@ import hivemind from 'hivemind';
 import Process from 'process/process';
 import utilities from 'utilities';
 import type {TransportRouteOption} from 'empire/trade-route-manager';
-import { badAppleRooms, isBadApplePlayerShard } from 'warmind.local/settings';
 
 /**
  * Sends resources between owned rooms when needed.
@@ -49,7 +48,7 @@ export default class ResourcesProcess extends Process {
 			else if (
 				(
 					manager.roomNeedsTerminalSpace(room)
-					|| (isBadApplePlayerShard && badAppleRooms.includes(best.target))
+					|| container.get('RoomPolicy').isResourceSink(best.target)
 				)
 				&& terminal.store[best.resourceType] && terminal.store[best.resourceType] > 5000
 			) {

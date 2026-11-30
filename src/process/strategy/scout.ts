@@ -8,7 +8,6 @@ import RoomStatus from 'room/room-status';
 import {decodePosition} from 'utils/serialization';
 import {getRoomIntel} from 'room-intel';
 import {isHighway} from 'utils/room-name';
-import { badAppleRooms, isBadApplePlayerShard } from 'warmind.local/settings';
 
 declare global {
 	interface StructureObserver {
@@ -194,8 +193,9 @@ export default class ScoutProcess extends Process {
 			},
 		};
 
-		if (isBadApplePlayerShard && badAppleRooms.includes(roomName)) {
-			result.addScore(20, 'badAppleRoom');
+		const scoreOverride = container.get('RoomPolicy').getExpansionScoreOverride(roomName);
+		if (scoreOverride) {
+			result.addScore(scoreOverride.score, scoreOverride.reason);
 			return result;
 		}
 

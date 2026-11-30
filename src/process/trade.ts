@@ -172,7 +172,7 @@ export default class TradeProcess extends Process {
 				if (!roomState.canTrade) return;
 				if (roomState.isEvacuating) return;
 				if ((roomState.totalResources[RESOURCE_ENERGY] || 0) > STORAGE_CAPACITY / 10) return;
-				if (isBadApplePlayerShard && badAppleRooms.includes(roomName)) return;
+				if (container.get('RoomPolicy').isReserved(roomName)) return;
 
 				// Force creating a buy order for every affected room.
 				const singleRoomState = {

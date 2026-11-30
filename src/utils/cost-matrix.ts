@@ -382,7 +382,7 @@ function markBuildings(
 				});
 			}
 
-			if (!Memory.strategy?.skMining?.[roomName]) {
+			if (!container.get('RoomPolicy').isMineralMiningRoom(roomName)) {
 				// Add area around mineral as obstacles.
 				for (const mineralInfo of roomIntel.getMineralPositions()) {
 					handleMapArea(mineralInfo.x, mineralInfo.y, (x, y) => {

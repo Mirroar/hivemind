@@ -6,7 +6,7 @@ import hivemind from 'hivemind';
 import Operation from 'operation/operation';
 import {getDangerMatrix} from 'utils/cost-matrix';
 import {getResourcesIn} from 'utils/store';
-import { badAppleRooms, isBadApplePlayerShard } from 'warmind.local/settings';
+import container from 'utils/container';
 
 declare global {
 	interface RoomMemory {
@@ -258,8 +258,8 @@ export default class RoomDefense {
 
 	// @todo This stuff probably should live in a separate process.
 	openRampartsToFriendlies() {
-		// Disable for bad apple rooms, since it interferes with the video display.
-		if (isBadApplePlayerShard && badAppleRooms.includes(this.roomName)) {
+		// Disable for reserved rooms, since plugins may manage ramparts there themselves.
+		if (container.get('RoomPolicy').isReserved(this.roomName)) {
 			return;
 		}
 

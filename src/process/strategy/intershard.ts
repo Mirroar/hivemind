@@ -8,7 +8,6 @@ import RoomStatus from 'room/room-status';
 import {decodePosition} from 'utils/serialization';
 import {getRoomIntel} from 'room-intel';
 import SquadManager from 'manager.squad';
-import { badApplePlayerShard, playBadApple } from 'warmind.local/settings';
 
 declare global {
 	interface ShardMemory {
@@ -196,10 +195,8 @@ export default class InterShardProcess extends Process {
 			this._shardData[shardName].creeps = shardMemory.info.ownedCreeps;
 			this._shardData[shardName].neededCpu = 3 + this._shardData[shardName].rooms;
 
-			if (playBadApple && shardName === badApplePlayerShard) {
-				// Bad Apple shard needs more CPU to handle all the extra logic.
-				this._shardData[shardName].neededCpu += 30;
-			}
+			// Plugins may need more CPU on some shards to handle extra logic.
+			this._shardData[shardName].neededCpu += container.get('ShardPolicy').getExtraCpuNeeded(shardName);
 
 			if (shardMemory.info.interShardExpansion && this.isAdjacentShardFuntional(shardName)) {
 				// Allow for more CPU while creating our first intershard room.
