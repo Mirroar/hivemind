@@ -196,6 +196,8 @@ Runs on every push:
 - `node scripts/check-manifest.cjs` compares the bundle (`dist/manifest.json`, marker strings in `dist/main.js`) with the baseline in `scripts/baseline/`. Run after `npm run build`. Update `scripts/baseline/moves.json` when modules are deliberately moved or removed.
 - `node scripts/check-plugins.cjs` checks the plugin resolver logic.
 - `npm run check` runs both.
+- `node scripts/check-no-private.cjs` fails if anything below `src/` mentions the private bot, the bad apple feature or `@screeps-combat`. Public code must stay free of those; run it after touching room, trade, spawn or planner code.
+- `node scripts/build-pristine.cjs` builds a copy of the working tree **without** gitignored files (no `src/warmind.local`, default `*.local.ts`) and checks it against the public baseline. This is the check that catches type-level leaks (e.g. reading a `Memory` field that only a private plugin declares).
 - In the game console, `hivemindBot.describe()` lists plugins, phases, processes, roles and services in execution order.
 
 ---
@@ -226,6 +228,8 @@ Runs on every push:
 **Process System:** The bot uses a process-based architecture with a kernel (`hivemind.ts`) that schedules processes with priorities (ALWAYS, HIGH, LOW). Processes run each game tick.
 
 **Memory Management:** Heavy use of `Memory` object and segmented memory for persistence across ticks. Room intel and room planner use segmented memory to reduce Memory usage.
+
+**Policy seams:** Standard code must not know about special rooms or shards of a particular plugin. It asks the `RoomPolicy` / `ShardPolicy` services (`src/policy/`) instead: is a room reserved, should resources be sent there, does it need a custom planner variation builder, and so on. Defaults describe a bot without special rooms. A plugin overrides the service in its `services` with a subclass. For behaviour that does not fit a question, classes expose small overridable hook methods (e.g. `UpgraderSpawnRole.limitUpgraderAmount`, `BuilderSpawnRole.getExtraWorkParts`, `TradeProcess.manageSpecialRoomEnergyTrade`); plugins replace the class through `spawnRoles` or by overriding a process spec with the same `id`.
 
 **Prototypes:** Game objects (Room, Creep, Structure, ConstructionSite) are extended with custom methods via prototype files in `src/prototype/`.
 

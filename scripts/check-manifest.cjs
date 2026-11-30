@@ -13,8 +13,9 @@
  * - manifest.local.json / markers.local.json: gitignored, include private modules
  *   and strings. If present, they are used in addition to the public ones.
  * - moves.json: `removed` module ids that may vanish, `addedPrefixes` of modules
- *   that may appear, `markerMinimums` to lower the expected count of a marker
- *   whose references were deliberately consolidated.
+ *   that may appear, `markerMinimums` to set the expected count of a marker in
+ *   local (overlay) mode and `publicMarkerMinimums` for the same in public mode
+ *   (markers whose references were deliberately consolidated or moved).
  */
 
 const fs = require('fs');
@@ -51,6 +52,17 @@ function countMarker(bundle, marker) {
 	return count;
 }
 
+// Dependencies reached through a symlinked node_modules show up with their real
+// path (`../../x/node_modules/pkg/...`). Treat them like in-tree ones.
+function normalizeModules(modules) {
+	const result = {};
+	for (const [id, length] of Object.entries(modules)) {
+		result[id.replace(/^(\0?)(?:\.\.\/)+.*?\/node_modules\//, '$1node_modules/')] = length;
+	}
+
+	return result;
+}
+
 function sum(modules) {
 	return Object.values(modules).reduce((a, b) => a + b, 0);
 }
@@ -69,6 +81,8 @@ if (!current) {
 	console.error('Missing manifest: ' + manifestPath + ' (run `npm run build` first).');
 	process.exit(1);
 }
+
+current.modules = normalizeModules(current.modules);
 
 const bundle = fs.readFileSync(bundlePath, 'utf8');
 const publicMarkers = readJson(path.join(baselineDir, 'markers.json'), []);
@@ -128,7 +142,7 @@ if (deviation > tolerance) {
 const markers = useLocal ? [...publicMarkers, ...localMarkers] : publicMarkers;
 for (const marker of markers) {
 	const count = countMarker(bundle, marker);
-	const override = (moves.markerMinimums || {})[marker];
+	const override = ((useLocal ? moves.markerMinimums : moves.publicMarkerMinimums) || {})[marker];
 	const expected = override === undefined ? (useLocal ? (baseline.markerCounts[marker] || 1) : 1) : override;
 	if (count < expected) {
 		failures.push('Marker "' + marker + '" occurs ' + count + ' times, expected at least ' + expected);

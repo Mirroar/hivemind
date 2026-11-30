@@ -7,14 +7,17 @@
   "src/display/rampartManagement.ts",
   "src/display/runner.ts",
   "src/display/screens.ts",
-  "src/display/spiral.ts"
+  "src/display/spiral.ts",
+  "node_modules/fflate/esm/browser.js"
  ],
  "addedPrefixes": [
   "src/plugin/",
   "src/standard-plugins/",
   "src/policy/",
   "src/warmind.local/",
-  "src/plugins.local.ts"
+  "src/plugins.local.ts",
+  "src/settings.local.ts",
+  "src/relations.local.ts"
  ],
  "markerMinimums": {
   "SpawnManager": 6
