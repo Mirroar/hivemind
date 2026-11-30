@@ -1,6 +1,7 @@
 {
  "removed": [
-  "src/container-factory.ts"
+  "src/container-factory.ts",
+  "src/room/planner/badapple-variation-builder.ts"
  ],
  "addedPrefixes": [
   "src/plugin/",

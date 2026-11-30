@@ -1,5 +1,4 @@
-import { badAppleRooms, isBadApplePlayerShard } from 'warmind.local/settings';
-import BadAppleRoomVariationBuilder from './badapple-variation-builder';
+import container from 'utils/container';
 import RoomPlan from 'room/planner/room-plan';
 import RoomPlanMatrixGenerator from 'room/planner/matrix-generator';
 import RoomPlanScorer from 'room/planner/room-plan-scorer';
@@ -55,8 +54,9 @@ export default class RoomPlanGenerator {
 		this.currentVariation = this.variationGenerator.getVariationList()[this.variationIndex++];
 		const variationInfo = this.variationGenerator.getVariationInfo(this.currentVariation);
 
-		if (isBadApplePlayerShard && badAppleRooms.includes(this.roomName)) {
-			this.variationBuilder = new BadAppleRoomVariationBuilder(this.roomName, this.currentVariation, variationInfo, this.wallMatrix, this.exitMatrix);
+		const CustomVariationBuilder = container.get('RoomPolicy').getVariationBuilderClass(this.roomName);
+		if (CustomVariationBuilder) {
+			this.variationBuilder = new CustomVariationBuilder(this.roomName, this.currentVariation, variationInfo, this.wallMatrix, this.exitMatrix);
 			return;
 		}
 
