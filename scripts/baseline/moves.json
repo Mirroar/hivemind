@@ -1,7 +1,13 @@
 {
  "removed": [
   "src/container-factory.ts",
-  "src/room/planner/badapple-variation-builder.ts"
+  "src/room/planner/badapple-variation-builder.ts",
+  "src/display/frame.ts",
+  "src/display/marquee.ts",
+  "src/display/rampartManagement.ts",
+  "src/display/runner.ts",
+  "src/display/screens.ts",
+  "src/display/spiral.ts"
  ],
  "addedPrefixes": [
   "src/plugin/",
