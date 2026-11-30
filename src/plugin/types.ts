@@ -42,11 +42,19 @@ export interface Plugin {
 	dependsOn?: string[];
 	/** Setting defaults, applied between `settings.default` and `settings.local`. */
 	settings?: Partial<SettingsObject>;
-	/** Registers container services. Later plugins override earlier ones. */
+	/**
+	 * Registers container services. Later plugins override earlier ones.
+	 *
+	 * Replace services here, not from a hook: creep roles and spawn roles are
+	 * constructed (and may capture services from the container) before any
+	 * `onGlobalReset` hook runs, so a service replaced in a hook would not be
+	 * seen by roles that were already built.
+	 */
 	services?: (container: Container) => void;
 	creepRoles?: Record<string, () => Role>;
 	spawnRoles?: Record<string, () => SpawnRole>;
 	processes?: ProcessSpec[];
+	/** Hooks run in their phase before that phase's processes, or at lifecycle points. */
 	hooks?: Partial<Record<HookName, () => void>>;
 }
 

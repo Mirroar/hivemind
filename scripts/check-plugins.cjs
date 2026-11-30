@@ -71,6 +71,17 @@ check('overriding a process in another phase is rejected', () => {
 	]), /phase mismatch/);
 });
 
+check('unknown phases and hook names are rejected', () => {
+	assert.throws(() => resolvePlugins([p('a', {processes: [{id: 'x', process: P, phase: 'rooom'}]})]), /unknown phase "rooom" for process "x"/);
+	assert.throws(() => resolvePlugins([p('a', {hooks: {beforeCreep: () => {}}})]), /unknown hook "beforeCreep" in plugin "a"/);
+});
+
+check('duplicate process ids within one plugin are rejected', () => {
+	assert.throws(() => resolvePlugins([
+		p('a', {processes: [{id: 'x', process: P, phase: 'rooms'}, {id: 'x', process: Q, phase: 'rooms'}]}),
+	]), /duplicate process id "x" in plugin "a"/);
+});
+
 check('hooks are collected per hook name in plugin order', () => {
 	const f1 = () => {};
 	const f2 = () => {};

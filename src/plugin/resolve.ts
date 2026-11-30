@@ -95,12 +95,30 @@ export function resolvePlugins(plugins: Plugin[]): ResolvedPlugins {
 
 		installed.add(plugin.name);
 
+		for (const hook of Object.keys(plugin.hooks || {})) {
+			if (!HOOK_NAMES.includes(hook as HookName)) {
+				throw new Error('unknown hook "' + hook + '" in plugin "' + plugin.name + '"');
+			}
+		}
+
+		const ownProcessIds = new Set<string>();
+
 		for (const hook of HOOK_NAMES) {
 			const run = plugin.hooks?.[hook];
 			if (run) result.hooks[hook].push({plugin: plugin.name, run});
 		}
 
 		for (const spec of plugin.processes || []) {
+			if (!PHASES.includes(spec.phase)) {
+				throw new Error('unknown phase "' + String(spec.phase) + '" for process "' + spec.id + '"');
+			}
+
+			if (ownProcessIds.has(spec.id)) {
+				throw new Error('duplicate process id "' + spec.id + '" in plugin "' + plugin.name + '"');
+			}
+
+			ownProcessIds.add(spec.id);
+
 			const resolved: ResolvedProcess = {...spec, plugin: plugin.name};
 			const existingPhase = processPhases.get(spec.id);
 			if (existingPhase) {
