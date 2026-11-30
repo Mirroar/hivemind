@@ -9,7 +9,6 @@ import utilities from 'utilities';
 import {ENEMY_STRENGTH_NORMAL} from 'room-defense';
 import {getResourcesIn} from 'utils/store';
 import container from 'utils/container';
-import { badAppleRooms, isBadApplePlayerShard } from 'warmind.local/settings';
 
 // Minimum value for a trade. Would be cool if this was a game constant.
 const minTradeValue = 0.001;
@@ -26,7 +25,7 @@ type TotalResources = {
 	sources: Partial<Record<ResourceConstant, number>>;
 };
 
-type ResourceStates = {
+export type ResourceStates = {
 	rooms: Record<string, RoomResourceState>;
 	total: TotalResources;
 };
@@ -148,23 +147,8 @@ export default class TradeProcess extends Process {
 					continue;
 				}
 
-				// Special handling for bad apple rooms since they're energy hungry.
-				if (isBadApplePlayerShard && badAppleRooms.includes(room.name)) {
-					if (room.getEffectiveAvailableEnergy() < 200_000) {
-						this.tryBuyResources(RESOURCE_BATTERY, {[room.name]: resources.rooms[room.name]}, true, 1.5);
-					}
-					if (room.getStoredEnergy() < 50_000) {
-						if (room.factory && room.getEffectiveAvailableEnergy() < 100_000) {
-							this.instaBuyResources(RESOURCE_BATTERY, {[room.name]: resources.rooms[room.name]}, true);
-						}
-						this.tryBuyResources(RESOURCE_ENERGY, {[room.name]: resources.rooms[room.name]}, true, 3);
-					}
-					if (room.getStoredEnergy() < 20_000) {
-						this.instaBuyResources(RESOURCE_ENERGY, {[room.name]: resources.rooms[room.name]}, true);
-					}
-
-					continue;
-				}
+				// Plugins may handle some rooms differently.
+				if (this.manageSpecialRoomEnergyTrade(room, resources)) continue;
 			}
 
 			// Also try to cheaply buy some energy for rooms that are low on it.
@@ -181,6 +165,21 @@ export default class TradeProcess extends Process {
 				this.tryBuyResources(RESOURCE_ENERGY, singleRoomState, true);
 			});
 		}
+	}
+
+	/**
+	 * Allows subclasses to handle energy trading for special rooms themselves.
+	 *
+	 * @param {Room} room
+	 *   The room to manage energy orders for.
+	 * @param {ResourceStates} resources
+	 *   Resource information of all rooms.
+	 *
+	 * @return {boolean}
+	 *   True if the room was handled and standard energy trading should skip it.
+	 */
+	manageSpecialRoomEnergyTrade(_room: Room, _resources: ResourceStates): boolean {
+		return false;
 	}
 
 	managePowerTradeOrders(resources: ResourceStates) {
