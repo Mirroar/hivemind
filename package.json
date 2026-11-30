@@ -32,7 +32,8 @@
 		"prebuild": "node scripts/prebuild.cjs",
 		"build": "rollup -c",
 		"deploy": "rollup -c && grunt screeps --gruntfile Gruntfile.cjs",
-		"test": "xo"
+		"test": "xo",
+		"check": "node scripts/check-manifest.cjs && node scripts/check-plugins.cjs"
 	},
 	"devDependencies": {
 		"@babel/core": "^7.15.0",
@@ -113,7 +114,10 @@
 			"snippets.js",
 			"mock/constants.ts",
 			"src/utils/Profiler",
-			"scripts/prebuild.cjs"
+			"scripts/prebuild.cjs",
+			"scripts/check-manifest.cjs",
+			"scripts/check-plugins.cjs",
+			"scripts/rollup-plugin-manifest.js"
 		],
 		"settings": {
 			"import/resolver": {
