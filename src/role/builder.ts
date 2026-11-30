@@ -13,7 +13,6 @@ import {throttle} from 'utils/throttle';
 import {ENEMY_STRENGTH_NONE, ENEMY_STRENGTH_NORMAL} from 'room-defense';
 import {getResourcesIn} from 'utils/store';
 import {mark} from 'utils/spot-profiler';
-import { MAX_SCREEN_RAMPART_HITS } from 'display/rampartManagement';
 
 interface RepairOrder {
 	type: 'repair';
@@ -404,6 +403,7 @@ export default class BuilderRole extends Role {
 
 	getAvailableRepairTargets(creep: BuilderCreep): Array<Structure<BuildableStructureConstant>> {
 		// @todo This caching messes up early game builders thinking there's nothing left to do.
+		const repairableRampartTypes = container.get('RoomPolicy').getRepairableRampartLocationTypes();
 		const repairableStructureIds = cache.inHeap('repairStructures:' + creep.room.name, 5, () => {
 			const repairableStructures = _.filter(creep.room.structures, (structure: Structure<BuildableStructureConstant>) => {
 				if (structure.hits >= this.getStructureMaxHits(structure)) return false;
@@ -420,9 +420,7 @@ export default class BuilderRole extends Role {
 				if (
 					structure.structureType === STRUCTURE_RAMPART
 					&& creep.room.roomPlanner
-					&& !creep.room.roomPlanner.isPlannedLocation(structure.pos, 'rampart')
-					&& !creep.room.roomPlanner.isPlannedLocation(structure.pos, 'screen')
-					&& !creep.room.roomPlanner.isPlannedLocation(structure.pos, 'timeKeeper')
+					&& !repairableRampartTypes.some(type => creep.room.roomPlanner.isPlannedLocation(structure.pos, type))
 				) {
 					// Let old ramparts decay naturally.
 					return false;
@@ -470,22 +468,6 @@ export default class BuilderRole extends Role {
 		}
 
 		if (
-			structure.structureType === STRUCTURE_RAMPART
-			&& structure.room.roomPlanner
-			&& structure.room.roomPlanner.isPlannedLocation(structure.pos, 'screen')
-		) {
-			maxHealth = MAX_SCREEN_RAMPART_HITS;
-		}
-
-		if (
-			structure.structureType === STRUCTURE_RAMPART
-			&& structure.room.roomPlanner
-			&& structure.room.roomPlanner.isPlannedLocation(structure.pos, 'timeKeeper')
-		) {
-			maxHealth = MAX_SCREEN_RAMPART_HITS;
-		}
-
-		if (
 			structure.structureType === STRUCTURE_WALL
 			&& structure.room.roomPlanner
 			&& (structure.room.roomPlanner.isPlannedLocation(structure.pos, 'wall.blocker')
@@ -494,7 +476,7 @@ export default class BuilderRole extends Role {
 			maxHealth = 10_000;
 		}
 
-		return maxHealth;
+		return container.get('RoomPolicy').getMaxStructureHits(structure, maxHealth);
 	}
 
 	/**
