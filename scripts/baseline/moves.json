@@ -19,7 +19,8 @@
   "packages/bot/src/warmind.local/",
   "packages/bot/src/plugins.local.ts",
   "packages/bot/src/settings.local.ts",
-  "packages/bot/src/relations.local.ts"
+  "packages/bot/src/relations.local.ts",
+  "packages/standard/src/globals.ts"
  ],
  "markerMinimums": {
   "SpawnManager": 6
