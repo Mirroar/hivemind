@@ -27,6 +27,7 @@
     "**/dist",
     "test",
     "mock",
+    "scripts/consumer-fixture",
     "**/*.example.ts"
   ]
 }

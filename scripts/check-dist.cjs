@@ -11,9 +11,11 @@
  *  5. the generated `exports` entries of the manifests are up to date, and
  *     every `@hivemind-bot/<pkg>/<path>` specifier used by any source resolves
  *     through the target's `exports` (JS) and `typesVersions` (types) to a file,
- *  6. the entry modules reference the ambient declarations (consumers get the
- *     Screeps API, the Profiler typings and the setting keys without any
- *     tsconfig `include`),
+ *  6. the entry modules reference the ambient declarations and
+ *     `all-declarations.d.ts` (consumers get the Screeps API, the Profiler
+ *     typings, the setting keys and every other global augmentation without any
+ *     tsconfig `include`), and that file references every declaration of the
+ *     package,
  *  7. the tarballs (`npm pack --dry-run`) contain exactly the intended files.
  *
  * Usage: node scripts/check-dist.cjs [--no-tarballs]
@@ -207,15 +209,18 @@ for (const name of layout.sourceRoots().map(dir => dir)) {
 }
 
 for (const name of libraries) {
-	const mapping = ((manifests[name].typesVersions || {})['*'] || {})['*'];
-	if (!mapping || mapping[0] !== 'dist/*') problems.push('packages/' + name + '/package.json: typesVersions must map "*" to dist/*');
+	// TypeScript 4.4 ignores `exports`: deep specifiers go through `typesVersions`
+	// (modules, then directory indexes), and so does the `types` entry of core.
+	const mapping = ((manifests[name].typesVersions || {})['*'] || {});
+	if (JSON.stringify(mapping['*']) !== JSON.stringify(['dist/*', 'dist/*/index.d.ts'])) problems.push('packages/' + name + '/package.json: typesVersions must map "*" to dist/* and dist/*/index.d.ts');
+	if (name === 'core' && JSON.stringify(mapping['dist/index.d.ts']) !== JSON.stringify(['dist/index.d.ts'])) problems.push('packages/core/package.json: typesVersions must keep the types entry dist/index.d.ts');
 }
 
 // 6. Ambient declarations are referenced from the entry modules.
 const references = {
-	'core/index.d.ts': ['screeps-api.d.ts', 'utils/Profiler/typings.d.ts'],
-	'standard/globals.d.ts': ['settings.d.ts'],
-	'standard/standard-plugins/index.d.ts': ['settings.d.ts'],
+	'core/index.d.ts': ['screeps-api.d.ts', 'utils/Profiler/typings.d.ts', 'all-declarations.d.ts'],
+	'standard/globals.d.ts': ['settings.d.ts', 'all-declarations.d.ts'],
+	'standard/standard-plugins/index.d.ts': ['settings.d.ts', 'all-declarations.d.ts'],
 };
 for (const [entry, expected] of Object.entries(references)) {
 	const [name, ...parts] = entry.split('/');
@@ -227,6 +232,16 @@ for (const [entry, expected] of Object.entries(references)) {
 		const target = path.join(layout.distDirOf(name), declaration);
 		if (!found.includes(target)) problems.push(rel(file) + ': must reference ' + declaration);
 		else if (!fs.existsSync(target)) problems.push(rel(file) + ': referenced ' + declaration + ' does not exist');
+	}
+}
+
+for (const name of libraries) {
+	const all = path.join(layout.distDirOf(name), 'all-declarations.d.ts');
+	if (!fs.existsSync(all)) continue;
+
+	const referenced = new Set([...fs.readFileSync(all, 'utf8').matchAll(/^\/\/\/ <reference path="([^"]+)" \/>$/gm)].map(match => path.resolve(path.dirname(all), match[1])));
+	for (const file of distFiles[name].filter(file => file.endsWith('.d.ts') && file !== all)) {
+		if (!referenced.has(file)) problems.push(rel(all) + ': does not reference ' + rel(file));
 	}
 }
 
