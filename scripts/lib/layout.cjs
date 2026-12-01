@@ -16,9 +16,17 @@ const srcDirs = {
 	bot: 'packages/bot/src',
 };
 
+/** Directories of the workspace packages, relative to the repo root. */
+const packageDirs = {
+	core: 'packages/core',
+	standard: 'packages/standard',
+	bot: 'packages/bot',
+};
+
 module.exports = {
 	root,
 	srcDirs,
+	packageDirs,
 
 	/** Entry point of the bundle, relative to the repo root. */
 	entry: 'packages/bot/src/main.ts',
@@ -34,6 +42,9 @@ module.exports = {
 
 	/** Config for the isolated type check of core, relative to the repo root. */
 	coreTsconfig: 'packages/core/tsconfig.json',
+
+	/** Absolute directory of a package (where its `package.json` is). */
+	packageDir: name => path.join(root, packageDirs[name]),
 
 	/** Absolute source directory of a package (`core`, `standard`, `bot`). */
 	srcDir: name => path.join(root, srcDirs[name]),
