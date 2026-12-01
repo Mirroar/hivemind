@@ -1,0 +1,28 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "noEmit": false,
+    "sourceMap": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "allowUmdGlobalAccess": true,
+    "paths": {
+      "@hivemind-bot/core": ["../core/dist/index.d.ts"],
+      "@hivemind-bot/core/*": ["../core/dist/*"]
+    }
+  },
+  "files": [
+    "../core/dist/screeps-api.d.ts",
+    "../core/dist/utils/Profiler/typings.d.ts"
+  ],
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/**/*.local.ts"
+  ]
+}

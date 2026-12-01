@@ -46,6 +46,9 @@ module.exports = {
 	/** Absolute directory of a package (where its `package.json` is). */
 	packageDir: name => path.join(root, packageDirs[name]),
 
+	/** Absolute directory of the compiled output (`dist`) of a library package (`core`, `standard`). */
+	distDirOf: name => path.join(root, packageDirs[name], 'dist'),
+
 	/** Absolute source directory of a package (`core`, `standard`, `bot`). */
 	srcDir: name => path.join(root, srcDirs[name]),
 
