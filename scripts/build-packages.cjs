@@ -30,6 +30,37 @@ function copyAmbientDeclarations(name) {
 	}
 }
 
+/**
+ * Rewrites the `exports` map of a package: the root (core only), the `./*`
+ * pattern for modules, and one explicit entry for every directory that has an
+ * `index.js`, because patterns do not resolve directory specifiers such as
+ * `@hivemind-bot/standard/standard-plugins`. Generated, never edit by hand.
+ */
+function writeExports(name) {
+	const distDir = layout.distDirOf(name);
+	const manifestFile = path.join(layout.packageDir(name), 'package.json');
+	const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+
+	const directories = [];
+	(function walk(current) {
+		for (const entry of fs.readdirSync(current, {withFileTypes: true})) {
+			if (!entry.isDirectory()) continue;
+			const full = path.join(current, entry.name);
+			if (fs.existsSync(path.join(full, 'index.js'))) directories.push(path.relative(distDir, full).split(path.sep).join('/'));
+			walk(full);
+		}
+	})(distDir);
+
+	const exportsMap = {};
+	if (name === 'core') exportsMap['.'] = './dist/index.js';
+	exportsMap['./*'] = './dist/*.js';
+	for (const directory of directories.sort()) exportsMap['./' + directory] = './dist/' + directory + '/index.js';
+	exportsMap['./package.json'] = './package.json';
+
+	manifest.exports = exportsMap;
+	fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, '\t') + '\n');
+}
+
 for (const name of ['core', 'standard']) {
 	const distDir = layout.distDirOf(name);
 	if (clean) fs.rmSync(distDir, {recursive: true, force: true});
@@ -44,6 +75,7 @@ for (const name of ['core', 'standard']) {
 	}
 
 	copyAmbientDeclarations(name);
+	writeExports(name);
 }
 
 console.log('Packages compiled.');

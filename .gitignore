@@ -10,3 +10,6 @@ screeps.json
 .nyc_output
 .tscache
 .vscode
+packages/*/README.md
+packages/*/LICENSE
+packages/*/CHANGELOG.md

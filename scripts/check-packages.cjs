@@ -4,8 +4,9 @@
  * Checks the invariants of the npm workspace packages (`packages/*`):
  *  - the root `workspaces` field covers every package directory,
  *  - all packages have a name and the same version (lockstep versioning),
- *  - no package declares `"sideEffects": false` (prototype modules and other
- *    side-effect-only imports must survive tree-shaking),
+ *  - no package declares `sideEffects` at all (never `false`: prototype modules
+ *    and other side-effect-only imports must survive tree-shaking),
+ *  - every package is public (`publishConfig.access`, no `private`) and lists `files`,
  *  - every `@hivemind-bot/<x>` import (type imports included) is declared in
  *    the importing package's `dependencies`, and every declared one is used;
  *    core declares none; the declared range is exactly the other package's
@@ -56,7 +57,10 @@ for (const name of names) {
 	const manifest = manifests[name];
 	if (!manifest.name) problems.push(rel(file) + ': "name" is missing');
 	if (!manifest.version) problems.push(rel(file) + ': "version" is missing');
-	if (manifest.sideEffects === false) problems.push(rel(file) + ': "sideEffects": false would let tree-shaking drop prototype modules');
+	if ('sideEffects' in manifest) problems.push(rel(file) + ': "sideEffects" must not be declared (never false, omit it): false would let tree-shaking drop prototype modules');
+	if (manifest.private) problems.push(rel(file) + ': must be published, remove "private"');
+	if (!manifest.publishConfig || manifest.publishConfig.access !== 'public') problems.push(rel(file) + ': publishConfig.access must be "public"');
+	if (!Array.isArray(manifest.files)) problems.push(rel(file) + ': "files" is missing');
 }
 
 const versions = new Set(Object.values(manifests).map(manifest => manifest.version));
@@ -69,7 +73,8 @@ const packageNames = new Map(Object.entries(manifests).map(([name, manifest]) =>
 for (const name of Object.keys(manifests)) {
 	const manifest = manifests[name];
 	const packageDir = layout.packageDir(name);
-	const dependencies = manifest.dependencies || {};
+	// The bot is bundled, so it needs the libraries only at build time.
+	const dependencies = name === 'bot' ? {...manifest.devDependencies, ...manifest.dependencies} : (manifest.dependencies || {});
 	const used = new Set();
 
 	const files = listFiles(layout.srcDir(name)).filter(file => !/\.local\.ts$/.test(file));
@@ -119,6 +124,12 @@ for (const name of Object.keys(manifests)) {
 		const target = manifests[packageNames.get(dependency)];
 		if (target && dependencies[dependency] !== target.version) {
 			problems.push(rel(path.join(packageDir, 'package.json')) + ': ' + dependency + ' is declared as "' + dependencies[dependency] + '", but the workspace package has version ' + target.version);
+		}
+	}
+
+	if (name === 'bot') {
+		for (const dependency of Object.keys(manifest.dependencies || {})) {
+			if (dependency.startsWith(SCOPE + '/')) problems.push('bot must declare ' + dependency + ' in devDependencies (the published bundle is self-contained)');
 		}
 	}
 

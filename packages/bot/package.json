@@ -11,7 +11,7 @@
 		}
 	},
 	"files": [
-		"dist/",
+		"dist/main.js",
 		"README.md",
 		"LICENSE",
 		"CHANGELOG.md"
@@ -32,9 +32,13 @@
 	"scripts": {
 		"prebuild": "node ../../scripts/prebuild.cjs",
 		"build": "rollup -c",
-		"deploy": "rollup -c && grunt screeps --gruntfile ../../Gruntfile.cjs"
+		"deploy": "rollup -c && grunt screeps --gruntfile ../../Gruntfile.cjs",
+		"prepack": "node ../../scripts/copy-package-docs.cjs"
 	},
-	"dependencies": {
+	"publishConfig": {
+		"access": "public"
+	},
+	"devDependencies": {
 		"@hivemind-bot/core": "3.0.0",
 		"@hivemind-bot/standard": "3.0.0"
 	}

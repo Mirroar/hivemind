@@ -4,12 +4,34 @@ import commonjs from '@rollup/plugin-commonjs';
 import resolve from '@rollup/plugin-node-resolve';
 import screeps from 'rollup-plugin-screeps';
 import {terser} from 'rollup-plugin-terser';
+import ts from 'typescript';
 import typescript from 'rollup-plugin-typescript2';
 import manifest from '../../scripts/rollup-plugin-manifest.js';
 
 // This config is run by `npm run build` with `packages/bot` as the working
 // directory; everything shared lives in the repository root.
 const repoRoot = path.resolve(__dirname, '../..');
+
+const tsconfigPath = path.join(repoRoot, 'tsconfig.json');
+const tsOptions = ts.parseJsonConfigFileContent(ts.readConfigFile(tsconfigPath, ts.sys.readFile).config, ts.sys, repoRoot).options;
+
+/**
+ * Resolves `@hivemind-bot/*` from the sources through the `paths` of
+ * tsconfig.json. The workspace packages in `node_modules` have an `exports`
+ * map pointing to their compiled output, which must not win over the sources
+ * (the sources are type-checked, and this is the bundle the checks compare).
+ */
+function hivemindSources() {
+	return {
+		name: 'hivemind-sources',
+		resolveId(source, importer) {
+			if (!source.startsWith('@hivemind-bot/') || !importer) return null;
+
+			const {resolvedModule} = ts.resolveModuleName(source, importer, tsOptions, ts.sys);
+			return resolvedModule && !resolvedModule.resolvedFileName.endsWith('.d.ts') ? resolvedModule.resolvedFileName : null;
+		},
+	};
+}
 
 let cfg;
 const dest = process.env.DEST;
@@ -30,6 +52,7 @@ export default {
 
 	plugins: [
 		clear({targets: ['dist']}),
+		hivemindSources(),
 		resolve({rootDir: repoRoot, preferBuiltins: false}),
 		commonjs(),
 		typescript({

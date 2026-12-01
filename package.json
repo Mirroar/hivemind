@@ -125,7 +125,8 @@
 			"scripts/check-packages.cjs",
 			"scripts/rollup-plugin-manifest.js",
 			"scripts/build-packages.cjs",
-			"scripts/check-dist.cjs"
+			"scripts/check-dist.cjs",
+			"scripts/copy-package-docs.cjs"
 		],
 		"settings": {
 			"import/resolver": {

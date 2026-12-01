@@ -1,9 +1,21 @@
 {
 	"name": "@hivemind-bot/standard",
 	"version": "3.0.0",
-	"private": true,
 	"type": "module",
 	"description": "The standard Hivemind Screeps bot, as plugins for @hivemind-bot/core.",
+	"typesVersions": {
+		"*": {
+			"*": [
+				"dist/*"
+			]
+		}
+	},
+	"files": [
+		"dist/",
+		"README.md",
+		"LICENSE",
+		"CHANGELOG.md"
+	],
 	"repository": {
 		"type": "git",
 		"url": "git://github.com/Mirroar/hivemind.git",
@@ -16,5 +28,16 @@
 	},
 	"dependencies": {
 		"@hivemind-bot/core": "3.0.0"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"prepack": "node ../../scripts/build-packages.cjs && node ../../scripts/copy-package-docs.cjs"
+	},
+	"exports": {
+		"./*": "./dist/*.js",
+		"./standard-plugins": "./dist/standard-plugins/index.js",
+		"./package.json": "./package.json"
 	}
 }

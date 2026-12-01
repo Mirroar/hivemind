@@ -1,9 +1,23 @@
 {
 	"name": "@hivemind-bot/core",
 	"version": "3.0.0",
-	"private": true,
 	"type": "module",
 	"description": "Kernel and plugin API of the Hivemind Screeps bot.",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"typesVersions": {
+		"*": {
+			"*": [
+				"dist/*"
+			]
+		}
+	},
+	"files": [
+		"dist/",
+		"README.md",
+		"LICENSE",
+		"CHANGELOG.md"
+	],
 	"repository": {
 		"type": "git",
 		"url": "git://github.com/Mirroar/hivemind.git",
@@ -16,5 +30,18 @@
 	},
 	"dependencies": {
 		"source-map": "~0.6.1"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"prepack": "node ../../scripts/build-packages.cjs && node ../../scripts/copy-package-docs.cjs"
+	},
+	"exports": {
+		".": "./dist/index.js",
+		"./*": "./dist/*.js",
+		"./plugin": "./dist/plugin/index.js",
+		"./utils/Profiler": "./dist/utils/Profiler/index.js",
+		"./package.json": "./package.json"
 	}
 }
