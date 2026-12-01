@@ -62,7 +62,7 @@ Your best bet for finding up-to-date information on setting up a private server 
    ```
    The bundle is written to `packages/bot/dist/main.js`.
 5. **Deploy**:
-   You can copy the files from the `dist` directory to the server using the screeps game client.
+   You can copy the files from the `packages/bot/dist` directory to the server using the screeps game client.
 
    Alternatively, you can push the code using grunt (requires copying `Gruntfile.example.js` to `Gruntfile.cjs` and adding your account information):
    ```

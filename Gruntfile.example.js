@@ -1,3 +1,5 @@
+// Copy this file to `Gruntfile.cjs` (gitignored) and add your account information;
+// `npm run deploy` and `grunt screeps --gruntfile Gruntfile.cjs` use that file.
 module.exports = function (grunt) {
 	grunt.loadNpmTasks('grunt-screeps');
 

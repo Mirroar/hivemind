@@ -3,8 +3,9 @@
 /**
  * Fails if the public source tree still references private code.
  *
- * Scans tracked and untracked-but-not-ignored files below `src/` (so ignored
- * overlay files like `*.local.ts` or `src/warmind.local/` never count) for
+ * Scans tracked and untracked-but-not-ignored files below the source
+ * directories of the packages (see `scripts/lib/layout.cjs`; so ignored overlay
+ * files like `*.local.ts` or `packages/bot/src/warmind.local/` never count) for
  * references to the private bot, the bad apple feature and the private combat
  * library. Also fails if `scripts/capture` still exists.
  *
@@ -16,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const layout = require('./lib/layout.cjs');
 
-const root = path.join(__dirname, '..');
+const {root} = layout;
 const pattern = 'warmind|bad[-_ ]?apple|screeps-combat';
 
 const hits = [];

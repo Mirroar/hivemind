@@ -27,6 +27,6 @@
     "**/dist",
     "test",
     "mock",
-    "*.example.ts"
+    "**/*.example.ts"
   ]
 }

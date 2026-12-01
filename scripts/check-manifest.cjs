@@ -26,9 +26,9 @@ const fs = require('fs');
 const path = require('path');
 const layout = require('./lib/layout.cjs');
 
-const root = path.join(__dirname, '..');
+const {root} = layout;
 const baselineDir = path.join(__dirname, 'baseline');
-const PRIVATE_PREFIXES = ['packages/bot/src/warmind.local/', '../screeps-combat/'];
+const PRIVATE_PREFIXES = [layout.localFilesDir + '/warmind.local/', '../screeps-combat/'];
 
 const args = process.argv.slice(2);
 function option(name, fallback) {

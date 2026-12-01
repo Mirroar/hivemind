@@ -8,7 +8,9 @@
  *    side-effect-only imports must survive tree-shaking),
  *  - every `@hivemind-bot/<x>` import (type imports included) is declared in
  *    the importing package's `dependencies`, and every declared one is used;
- *    core declares none,
+ *    core declares none; the declared range is exactly the other package's
+ *    version (so npm keeps linking the workspace package after a lockstep
+ *    version bump),
  *  - every other third-party import is declared in the importing package's
  *    `dependencies`,
  *  - no relative import leaves its package.
@@ -108,8 +110,15 @@ for (const name of Object.keys(manifests)) {
 	}
 
 	for (const dependency of Object.keys(dependencies)) {
-		if (dependency.startsWith(SCOPE + '/') && !used.has(dependency)) {
+		if (!dependency.startsWith(SCOPE + '/')) continue;
+
+		if (!used.has(dependency)) {
 			problems.push(rel(path.join(packageDir, 'package.json')) + ': declares ' + dependency + ' but never imports it');
+		}
+
+		const target = manifests[packageNames.get(dependency)];
+		if (target && dependencies[dependency] !== target.version) {
+			problems.push(rel(path.join(packageDir, 'package.json')) + ': ' + dependency + ' is declared as "' + dependencies[dependency] + '", but the workspace package has version ' + target.version);
 		}
 	}
 

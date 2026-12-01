@@ -100,7 +100,7 @@ npm test
 - `README.md` - User documentation
 - `CHANGELOG.md` - Version history
 - `snippets.js` - Console commands for manual bot interaction (not imported by code)
-- `Gruntfile.example.js` - Example Grunt config for deploying to Screeps servers
+- `Gruntfile.example.js` - Example Grunt config for deploying to Screeps servers; copy it to `Gruntfile.cjs` (gitignored, holds credentials) for `npm run deploy`
 - `tsconfig.local.json` - Optional, gitignored. Extends `tsconfig.json` with extra `paths` for a private overlay; used by the build if it exists
 - `.dependency-cruiser.cjs` - Dependency rules (`npm run check:deps`)
 - `.gitignore` - Excludes `packages/*/src/*.local.ts`, `dist/`, `node_modules/`, `screeps.json`

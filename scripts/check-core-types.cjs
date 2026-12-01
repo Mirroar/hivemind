@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Type-checks the core layer in isolation (`tsconfig.core.json`).
+ * Type-checks the core layer in isolation (`packages/core/tsconfig.json`).
  *
  * Catches what the import graph cannot see: core code using types or
  * properties that only a standard file declares globally. Fails if
@@ -35,7 +35,7 @@ for (const sourceFile of program.getSourceFiles()) {
 for (const file of coreFiles) {
 	const sourceFile = program.getSourceFile(file);
 	if (!sourceFile) {
-		problems.push('core file missing from tsconfig.core.json: ' + rel(file));
+		problems.push('core file missing from ' + layout.coreTsconfig + ': ' + rel(file));
 		continue;
 	}
 

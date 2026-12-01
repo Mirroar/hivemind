@@ -2,7 +2,7 @@
 
 /**
  * Builds a copy of the public tree that contains no gitignored files (no
- * `src/warmind.local`, no `*.local.ts`, no local baselines) and runs the
+ * `packages/bot/src/warmind.local`, no `*.local.ts`, no local baselines) and runs the
  * manifest check against the public baseline.
  *
  * Usage: node scripts/build-pristine.cjs [--dir <path>] [--keep]
