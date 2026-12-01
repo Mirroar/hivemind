@@ -17,7 +17,7 @@ module.exports = function (grunt) {
 				ptr: false,
 			},
 			dist: {
-				src: ['dist/*.js', 'dist/*.js.map'],
+				src: ['packages/bot/dist/*.js', 'packages/bot/dist/*.js.map'],
 			},
 		},
 	});

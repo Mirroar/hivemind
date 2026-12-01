@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- The repository is now an npm-workspaces monorepo: `src/core` is `packages/core` (`@hivemind-bot/core`), `src/standard` is `packages/standard` (`@hivemind-bot/standard`), and the entry point `src/main.ts`, the build configuration and the `*.local.example.ts` files are in `packages/bot` (`screeps-bot-hivemind`, still the package that is released). Import specifiers and bot behavior are unchanged; the bundle is byte-identical.
+- **Forks that edit local files:** move `src/settings.local.ts`, `src/relations.local.ts` and `src/plugins.local.ts` to `packages/bot/src/`. The build output is now `packages/bot/dist/main.js`, so deploy configurations (e.g. the `dist` task in a `Gruntfile`) must point there; `npm run build` and `npm run deploy` still work from the repository root.
+- `npm run check` also verifies the package manifests (`scripts/check-packages.cjs`).
 - The bot is now assembled from plugins (`src/plugin/`, `src/standard-plugins/`). Processes, creep roles, spawn roles and container services are declared by plugins instead of `src/main.ts` and `src/container-factory.ts`. Bot behavior is unchanged.
 - `src/plugins.local.ts` (created from `plugins.local.example.ts` on build) can install additional plugins after the standard ones.
 - The `onGlobalReset`, `onTick` and `onTickLate` settings were removed; use plugin hooks (`hooks.onGlobalReset`, `hooks.beforeCreeps`, `hooks.afterCreeps`) instead.

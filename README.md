@@ -52,14 +52,15 @@ Your best bet for finding up-to-date information on setting up a private server 
    ```
 3. **Set up files intended for customization**:
    ```
-   cp settings.local.example.ts src/settings.local.ts
-   cp relations.local.example.ts src/relations.local.ts
-   cp plugins.local.example.ts src/plugins.local.ts
+   cp packages/bot/settings.local.example.ts packages/bot/src/settings.local.ts
+   cp packages/bot/relations.local.example.ts packages/bot/src/relations.local.ts
+   cp packages/bot/plugins.local.example.ts packages/bot/src/plugins.local.ts
    ```
 4. **Transpile TypeScript to JavaScript**:
    ```
-   rollup -c
+   npm run build
    ```
+   The bundle is written to `packages/bot/dist/main.js`.
 5. **Deploy**:
    You can copy the files from the `dist` directory to the server using the screeps game client.
 
@@ -99,9 +100,17 @@ If you want to have the ability to stand up against other strong players, you wi
 
 ### Customization
 
-To adjust the bot's behavior to your liking, you may copy `settings.local.example.ts` to `src/settings.local.ts` and override any of the settings from `src/standard/settings.default.ts`.
+To adjust the bot's behavior to your liking, you may copy `packages/bot/settings.local.example.ts` to `packages/bot/src/settings.local.ts` and override any of the settings from `packages/standard/src/settings.default.ts`.
 
-Customize diplomatic relations by copying `relations.local.example.ts` to `src/relations.local.ts` and adjusting it to your needs.
+Customize diplomatic relations by copying `packages/bot/relations.local.example.ts` to `packages/bot/src/relations.local.ts` and adjusting it to your needs.
+
+### Repository layout
+
+The repository is an npm-workspaces monorepo:
+
+- `packages/core` (`@hivemind-bot/core`): the kernel, the plugin API and the settings and relations mechanism.
+- `packages/standard` (`@hivemind-bot/standard`): the standard bot, built as plugins for core.
+- `packages/bot` (`screeps-bot-hivemind`): the entry point and build configuration; this is the package that gets bundled into `dist/main.js`.
 
 ## Manual interaction
 
