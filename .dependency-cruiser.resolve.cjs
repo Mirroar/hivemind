@@ -8,9 +8,9 @@ module.exports = {
 	resolve: {
 		extensions: ['.ts', '.js'],
 		alias: {
-			'@hivemind-bot/core$': path.resolve(__dirname, 'src/core/index.ts'),
-			'@hivemind-bot/core': path.resolve(__dirname, 'src/core'),
-			'@hivemind-bot/standard': path.resolve(__dirname, 'src/standard'),
+			'@hivemind-bot/core$': path.resolve(__dirname, 'packages/core/src/index.ts'),
+			'@hivemind-bot/core': path.resolve(__dirname, 'packages/core/src'),
+			'@hivemind-bot/standard': path.resolve(__dirname, 'packages/standard/src'),
 		},
 	},
 };

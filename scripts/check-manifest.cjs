@@ -15,7 +15,9 @@
  * - moves.json: `removed` module ids that may vanish, `addedPrefixes` of modules
  *   that may appear, `renameMaps` (files in this directory with a `moves` object
  *   of old to new paths below `src/`) for modules that were moved since the
- *   baseline was captured, `markerMinimums` to set the expected count of a marker in
+ *   baseline was captured, `renamePrefixes` (pairs of an old and a new module id
+ *   prefix, applied after the rename maps, e.g. when a directory became a
+ *   package), `markerMinimums` to set the expected count of a marker in
  *   local (overlay) mode and `publicMarkerMinimums` for the same in public mode
  *   (markers whose references were deliberately consolidated or moved).
  */
@@ -26,7 +28,7 @@ const layout = require('./lib/layout.cjs');
 
 const root = path.join(__dirname, '..');
 const baselineDir = path.join(__dirname, 'baseline');
-const PRIVATE_PREFIXES = ['src/warmind.local/', '../screeps-combat/'];
+const PRIVATE_PREFIXES = ['packages/bot/src/warmind.local/', '../screeps-combat/'];
 
 const args = process.argv.slice(2);
 function option(name, fallback) {
@@ -128,13 +130,23 @@ for (const mapFile of moves.renameMaps || []) {
 	for (const [from, to] of Object.entries(map.moves)) renames[from] = to;
 }
 
+const renamePrefixes = moves.renamePrefixes || [];
+
+function renamePrefix(id) {
+	for (const [from, to] of renamePrefixes) {
+		if (id === from || (from.endsWith('/') && id.startsWith(from))) return to + id.slice(from.length);
+	}
+
+	return id;
+}
+
 function renameModules(modules) {
 	const result = {};
 	for (const [id, length] of Object.entries(modules)) {
 		const virtual = id.startsWith('\0') ? '\0' : '';
 		const plain = virtual ? id.slice(1) : id;
 		const moved = plain.startsWith('src/') ? renames[plain.slice(4)] : undefined;
-		result[moved === undefined ? id : virtual + 'src/' + moved] = length;
+		result[virtual + renamePrefix(moved === undefined ? plain : 'src/' + moved)] = length;
 	}
 
 	return result;

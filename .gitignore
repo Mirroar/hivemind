@@ -1,5 +1,5 @@
-src/*.local.ts
-src/*.local
+packages/*/src/*.local.ts
+packages/*/src/*.local
 dist
 
 docs/superpowers

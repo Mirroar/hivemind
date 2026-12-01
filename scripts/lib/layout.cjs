@@ -11,9 +11,9 @@ const root = path.join(__dirname, '..', '..');
 
 /** Directories holding the sources of each package, relative to the repo root. */
 const srcDirs = {
-	core: 'src/core',
-	standard: 'src/standard',
-	bot: 'src',
+	core: 'packages/core/src',
+	standard: 'packages/standard/src',
+	bot: 'packages/bot/src',
 };
 
 module.exports = {
@@ -21,19 +21,19 @@ module.exports = {
 	srcDirs,
 
 	/** Entry point of the bundle, relative to the repo root. */
-	entry: 'src/main.ts',
+	entry: 'packages/bot/src/main.ts',
 
 	/** Build output of the bot, relative to the repo root. */
-	distDir: 'dist',
+	distDir: 'packages/bot/dist',
 
 	/** Directory with the gitignored `*.local.ts` override files, relative to the repo root. */
-	localFilesDir: 'src',
+	localFilesDir: 'packages/bot/src',
 
 	/** Directory with the `*.local.example.ts` files, relative to the repo root. */
-	examplesDir: '.',
+	examplesDir: 'packages/bot',
 
 	/** Config for the isolated type check of core, relative to the repo root. */
-	coreTsconfig: 'tsconfig.core.json',
+	coreTsconfig: 'packages/core/tsconfig.json',
 
 	/** Absolute source directory of a package (`core`, `standard`, `bot`). */
 	srcDir: name => path.join(root, srcDirs[name]),

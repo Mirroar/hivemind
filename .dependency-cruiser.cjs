@@ -1,7 +1,7 @@
 /**
  * Dependency rules of the repository. Run with `npm run check:deps`.
  *
- * Layers: `bot (src/main.ts) -> standard -> core`. Cycles inside a package
+ * Layers: `bot (packages/bot/src/main.ts) -> standard -> core`. Cycles inside a package
  * are known and tolerated; a cycle across packages would need an edge from
  * core to standard, which `core-not-to-standard` already forbids.
  */
@@ -11,14 +11,14 @@ module.exports = {
 			name: 'core-not-to-standard',
 			comment: 'The kernel must not know about the standard bot, not even for types.',
 			severity: 'error',
-			from: {path: '^src/core/'},
-			to: {path: '^src/standard/'},
+			from: {path: '^packages/core/src/'},
+			to: {path: '^packages/standard/src/'},
 		},
 		{
 			name: 'public-not-to-private',
 			comment: 'Nothing in the public tree may reference the private bot or its libraries.',
 			severity: 'error',
-			from: {path: '^src/(core|standard)/|^src/main\\.ts$'},
+			from: {path: '^packages/(core|standard)/src/|^packages/bot/src/main\\.ts$'},
 			to: {path: 'warmind|screeps-combat'},
 		},
 	],

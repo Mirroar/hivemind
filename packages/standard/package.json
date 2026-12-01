@@ -1,0 +1,20 @@
+{
+	"name": "@hivemind-bot/standard",
+	"version": "3.0.0",
+	"private": true,
+	"type": "module",
+	"description": "The standard Hivemind Screeps bot, as plugins for @hivemind-bot/core.",
+	"repository": {
+		"type": "git",
+		"url": "git://github.com/Mirroar/hivemind.git",
+		"directory": "packages/standard"
+	},
+	"author": "David Franke",
+	"license": "MIT",
+	"engines": {
+		"node": "^16.0"
+	},
+	"dependencies": {
+		"@hivemind-bot/core": "3.0.0"
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"name": "@hivemind-bot/core",
+	"version": "3.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Kernel and plugin API of the Hivemind Screeps bot.",
+	"repository": {
+		"type": "git",
+		"url": "git://github.com/Mirroar/hivemind.git",
+		"directory": "packages/core"
+	},
+	"author": "David Franke",
+	"license": "MIT",
+	"engines": {
+		"node": "^16.0"
+	},
+	"dependencies": {
+		"source-map": "~0.6.1"
+	}
+}

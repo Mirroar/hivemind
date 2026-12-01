@@ -17,13 +17,14 @@
       "./node_modules/typed-screeps"
     ],
     "paths": {
-      "@hivemind-bot/core": ["./src/core/index.ts"],
-      "@hivemind-bot/core/*": ["./src/core/*"],
-      "@hivemind-bot/standard/*": ["./src/standard/*"]
+      "@hivemind-bot/core": ["./packages/core/src/index.ts"],
+      "@hivemind-bot/core/*": ["./packages/core/src/*"],
+      "@hivemind-bot/standard/*": ["./packages/standard/src/*"]
     }
   },
   "exclude": [
     "node_modules",
+    "**/dist",
     "test",
     "mock",
     "*.example.ts"

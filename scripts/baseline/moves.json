@@ -11,20 +11,50 @@
   "node_modules/fflate/esm/browser.js"
  ],
  "addedPrefixes": [
-  "src/core/plugin/",
-  "src/core/index.ts",
-  "src/standard/standard-plugins/",
-  "src/standard/policy/",
-  "src/standard/report/cpu-stats.ts",
-  "src/warmind.local/",
-  "src/plugins.local.ts",
-  "src/settings.local.ts",
-  "src/relations.local.ts"
+  "packages/core/src/plugin/",
+  "packages/core/src/index.ts",
+  "packages/standard/src/standard-plugins/",
+  "packages/standard/src/policy/",
+  "packages/standard/src/report/cpu-stats.ts",
+  "packages/bot/src/warmind.local/",
+  "packages/bot/src/plugins.local.ts",
+  "packages/bot/src/settings.local.ts",
+  "packages/bot/src/relations.local.ts"
  ],
  "markerMinimums": {
   "SpawnManager": 6
  },
  "renameMaps": [
   "phase3-moves.json"
+ ],
+ "renamePrefixes": [
+  [
+   "src/core/",
+   "packages/core/src/"
+  ],
+  [
+   "src/standard/",
+   "packages/standard/src/"
+  ],
+  [
+   "src/main.ts",
+   "packages/bot/src/main.ts"
+  ],
+  [
+   "src/warmind.local/",
+   "packages/bot/src/warmind.local/"
+  ],
+  [
+   "src/settings.local.ts",
+   "packages/bot/src/settings.local.ts"
+  ],
+  [
+   "src/relations.local.ts",
+   "packages/bot/src/relations.local.ts"
+  ],
+  [
+   "src/plugins.local.ts",
+   "packages/bot/src/plugins.local.ts"
+  ]
  ]
 }
