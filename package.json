@@ -128,6 +128,7 @@
 			"scripts/check-codemod.cjs",
 			"scripts/codemod-imports.cjs",
 			"scripts/lib/resolve-imports.cjs",
+			"scripts/lib/layout.cjs",
 			"scripts/rollup-plugin-manifest.js"
 		],
 		"settings": {

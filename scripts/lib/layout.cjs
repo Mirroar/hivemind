@@ -1,0 +1,43 @@
+/**
+ * Where the sources, the build output and the local override files live.
+ *
+ * Every script that needs a path of the source tree reads it from here, so a
+ * change of the repository layout only has to be made in this file.
+ */
+
+const path = require('path');
+
+const root = path.join(__dirname, '..', '..');
+
+/** Directories holding the sources of each package, relative to the repo root. */
+const srcDirs = {
+	core: 'src/core',
+	standard: 'src/standard',
+	bot: 'src',
+};
+
+module.exports = {
+	root,
+	srcDirs,
+
+	/** Entry point of the bundle, relative to the repo root. */
+	entry: 'src/main.ts',
+
+	/** Build output of the bot, relative to the repo root. */
+	distDir: 'dist',
+
+	/** Directory with the gitignored `*.local.ts` override files, relative to the repo root. */
+	localFilesDir: 'src',
+
+	/** Directory with the `*.local.example.ts` files, relative to the repo root. */
+	examplesDir: '.',
+
+	/** Config for the isolated type check of core, relative to the repo root. */
+	coreTsconfig: 'tsconfig.core.json',
+
+	/** Absolute source directory of a package (`core`, `standard`, `bot`). */
+	srcDir: name => path.join(root, srcDirs[name]),
+
+	/** Source directories to scan for the whole public tree, relative to the repo root. */
+	sourceRoots: () => [...new Set(Object.values(srcDirs))],
+};

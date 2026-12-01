@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const ts = require('typescript');
+const layout = require('./layout.cjs');
 
 const SCOPE = '@hivemind-bot';
 
@@ -75,6 +76,8 @@ function scanSpecifiers(fileName, text) {
  *
  * @param {object} options
  *   - srcRoot: absolute path of `src`.
+ *   - packageRoots: optional `{core, standard}` absolute source directories of the
+ *     packages (default: `core` and `standard` below srcRoot).
  *   - baseUrl: true to resolve legacy absolute-style specifiers relative to srcRoot.
  *   - exists: optional function(file) => boolean (defaults to fs).
  *
@@ -82,7 +85,10 @@ function scanSpecifiers(fileName, text) {
  * the gitignored `*.local` files (which may not exist), or `null` for packages
  * and anything else that is not part of the tree.
  */
-function createResolver({srcRoot, baseUrl, exists = file => fs.existsSync(file) && fs.statSync(file).isFile()}) {
+function createResolver({srcRoot, baseUrl, packageRoots = {}, exists = file => fs.existsSync(file) && fs.statSync(file).isFile()}) {
+	const coreRoot = packageRoots.core || path.join(srcRoot, 'core');
+	const standardRoot = packageRoots.standard || path.join(srcRoot, 'standard');
+
 	function candidates(base) {
 		return [base + '.ts', path.join(base, 'index.ts'), base + '.d.ts', base];
 	}
@@ -97,13 +103,13 @@ function createResolver({srcRoot, baseUrl, exists = file => fs.existsSync(file) 
 			base = path.resolve(path.dirname(fromFile), spec);
 		}
 		else if (spec === SCOPE + '/core') {
-			base = path.join(srcRoot, 'core', 'index');
+			base = path.join(coreRoot, 'index');
 		}
 		else if (spec.startsWith(SCOPE + '/core/')) {
-			base = path.join(srcRoot, 'core', spec.slice((SCOPE + '/core/').length));
+			base = path.join(coreRoot, spec.slice((SCOPE + '/core/').length));
 		}
 		else if (spec.startsWith(SCOPE + '/standard/')) {
-			base = path.join(srcRoot, 'standard', spec.slice((SCOPE + '/standard/').length));
+			base = path.join(standardRoot, spec.slice((SCOPE + '/standard/').length));
 		}
 		else if (baseUrl) {
 			base = path.join(srcRoot, spec);
@@ -120,40 +126,13 @@ function createResolver({srcRoot, baseUrl, exists = file => fs.existsSync(file) 
 }
 
 /**
- * Determines the files of the core layer.
+ * Determines the files of the core layer: everything below the core source
+ * directory (see `scripts/lib/layout.cjs`).
  *
- * Before the split into `src/core` and `src/standard` this is the list in
- * `scripts/layers.json`; afterwards it is everything below `src/core`.
- *
- * @return {{split: boolean, files: Set<string>, problems: string[]}}
+ * @return {{files: Set<string>, problems: string[]}}
  */
-function loadCoreFiles(root) {
-	const srcRoot = path.join(root, 'src');
-	const split = fs.existsSync(path.join(srcRoot, 'core'));
-	const problems = [];
-	const files = new Set();
-
-	if (split) {
-		for (const file of listFiles(path.join(srcRoot, 'core'))) files.add(file);
-		return {split, files, problems};
-	}
-
-	const layers = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'layers.json'), 'utf8'));
-	for (const entry of layers.core) {
-		const target = path.join(srcRoot, entry);
-		if (entry.endsWith('/')) {
-			if (!fs.existsSync(target)) problems.push('layers.json: missing directory ' + entry);
-			else for (const file of listFiles(target)) files.add(file);
-		}
-		else if (fs.existsSync(target)) {
-			files.add(target);
-		}
-		else {
-			problems.push('layers.json: missing file ' + entry);
-		}
-	}
-
-	return {split, files, problems};
+function loadCoreFiles() {
+	return {files: new Set(listFiles(layout.srcDir('core'))), problems: []};
 }
 
 module.exports = {SCOPE, listFiles, scanSpecifiers, createResolver, loadCoreFiles};

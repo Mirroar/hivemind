@@ -14,6 +14,7 @@
 const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const layout = require('./lib/layout.cjs');
 
 const root = path.join(__dirname, '..');
 const pattern = 'warmind|bad[-_ ]?apple|screeps-combat';
@@ -21,7 +22,7 @@ const pattern = 'warmind|bad[-_ ]?apple|screeps-combat';
 const hits = [];
 
 try {
-	const output = execFileSync('git', ['grep', '--untracked', '-n', '-i', '-E', pattern, '--', 'src'], {cwd: root, encoding: 'utf8'});
+	const output = execFileSync('git', ['grep', '--untracked', '-n', '-i', '-E', pattern, '--', ...layout.sourceRoots()], {cwd: root, encoding: 'utf8'});
 	for (const line of output.split('\n')) {
 		if (line) hits.push(line);
 	}

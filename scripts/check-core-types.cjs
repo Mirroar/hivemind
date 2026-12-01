@@ -14,11 +14,12 @@
 const path = require('path');
 const ts = require('typescript');
 const {loadCoreFiles} = require('./lib/resolve-imports.cjs');
+const layout = require('./lib/layout.cjs');
 
-const root = path.join(__dirname, '..');
-const {files: coreFiles, problems} = loadCoreFiles(root);
+const {root} = layout;
+const {files: coreFiles, problems} = loadCoreFiles();
 
-const configPath = path.join(root, 'tsconfig.core.json');
+const configPath = path.join(root, layout.coreTsconfig);
 const config = ts.getParsedCommandLineOfConfigFile(configPath, {}, {...ts.sys, onUnRecoverableConfigFileDiagnostic: diagnostic => {
 	throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
 }});

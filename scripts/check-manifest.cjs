@@ -22,6 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const layout = require('./lib/layout.cjs');
 
 const root = path.join(__dirname, '..');
 const baselineDir = path.join(__dirname, 'baseline');
@@ -33,8 +34,8 @@ function option(name, fallback) {
 	return index >= 0 ? args[index + 1] : fallback;
 }
 
-const manifestPath = path.resolve(root, option('manifest', 'dist/manifest.json'));
-const bundlePath = path.resolve(root, option('bundle', 'dist/main.js'));
+const manifestPath = path.resolve(root, option('manifest', layout.distDir + '/manifest.json'));
+const bundlePath = path.resolve(root, option('bundle', layout.distDir + '/main.js'));
 const tolerance = Number.parseFloat(option('tolerance', '0.03'));
 const capture = args.includes('--capture');
 

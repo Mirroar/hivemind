@@ -10,31 +10,33 @@
 
 const fs = require('fs');
 const path = require('path');
+const layout = require('./lib/layout.cjs');
 
 const files = [
 	{
 		example: 'settings.local.example.ts',
-		target: 'src/settings.local.ts',
+		target: 'settings.local.ts',
 	},
 	{
 		example: 'relations.local.example.ts',
-		target: 'src/relations.local.ts',
+		target: 'relations.local.ts',
 	},
 	{
 		example: 'plugins.local.example.ts',
-		target: 'src/plugins.local.ts',
+		target: 'plugins.local.ts',
 	},
 ];
 
 for (const file of files) {
-	const examplePath = path.join(__dirname, '..', file.example);
-	const targetPath = path.join(__dirname, '..', file.target);
+	const examplePath = path.join(layout.root, layout.examplesDir, file.example);
+	const targetRelative = path.join(layout.localFilesDir, file.target);
+	const targetPath = path.join(layout.root, targetRelative);
 
 	if (fs.existsSync(targetPath)) {
-		console.log(`${file.target} already exists, skipping`);
+		console.log(`${targetRelative} already exists, skipping`);
 	}
 	else {
-		console.log(`Creating ${file.target} from ${file.example}`);
+		console.log(`Creating ${targetRelative} from ${file.example}`);
 		fs.copyFileSync(examplePath, targetPath);
 	}
 }
