@@ -4,10 +4,10 @@
  * Fails if the public source tree still references private code.
  *
  * Scans tracked and untracked-but-not-ignored files below the source
- * directories of the packages (see `scripts/lib/layout.cjs`; so ignored overlay
- * files like `*.local.ts` or `packages/bot/src/warmind.local/` never count) for
- * references to the private bot, the bad apple feature and the private combat
- * library. Also fails if `scripts/capture` still exists.
+ * directories of the packages (see `scripts/lib/layout.cjs`; so ignored files like
+ * `*.local.ts` never count) and the repository configuration (`.gitignore`,
+ * `tsconfig*.json`) for references to the private bot, the bad apple feature and
+ * the private combat library. Also fails if `scripts/capture` still exists.
  *
  * Usage: node scripts/check-no-private.cjs
  */
@@ -23,7 +23,7 @@ const pattern = 'warmind|bad[-_ ]?apple|screeps-combat';
 const hits = [];
 
 try {
-	const output = execFileSync('git', ['grep', '--untracked', '-n', '-i', '-E', pattern, '--', ...layout.sourceRoots()], {cwd: root, encoding: 'utf8'});
+	const output = execFileSync('git', ['grep', '--untracked', '-n', '-i', '-E', pattern, '--', ...layout.sourceRoots(), '.gitignore', ':(glob)**/tsconfig*.json'], {cwd: root, encoding: 'utf8'});
 	for (const line of output.split('\n')) {
 		if (line) hits.push(line);
 	}

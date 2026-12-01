@@ -9,16 +9,13 @@
  *   node scripts/check-manifest.cjs --capture
  *
  * Baseline files live in `scripts/baseline/`:
- * - manifest.public.json / markers.json: committed, public modules and strings only.
- * - manifest.local.json / markers.local.json: gitignored, include private modules
- *   and strings. If present, they are used in addition to the public ones.
+ * - manifest.public.json / markers.json: modules and marker strings of the bot.
  * - moves.json: `removed` module ids that may vanish, `addedPrefixes` of modules
  *   that may appear, `renameMaps` (files in this directory with a `moves` object
  *   of old to new paths below `src/`) for modules that were moved since the
  *   baseline was captured, `renamePrefixes` (pairs of an old and a new module id
  *   prefix, applied after the rename maps, e.g. when a directory became a
- *   package), `markerMinimums` to set the expected count of a marker in
- *   local (overlay) mode and `publicMarkerMinimums` for the same in public mode
+ *   package) and `markerMinimums` to set the expected count of a marker
  *   (markers whose references were deliberately consolidated or moved).
  */
 
@@ -28,7 +25,6 @@ const layout = require('./lib/layout.cjs');
 
 const {root} = layout;
 const baselineDir = path.join(__dirname, 'baseline');
-const PRIVATE_PREFIXES = [layout.localFilesDir + '/warmind.local/', '../screeps-combat/'];
 
 const args = process.argv.slice(2);
 function option(name, fallback) {
@@ -72,15 +68,6 @@ function sum(modules) {
 	return Object.values(modules).reduce((a, b) => a + b, 0);
 }
 
-function filterPublic(modules) {
-	const result = {};
-	for (const [id, length] of Object.entries(modules)) {
-		if (!PRIVATE_PREFIXES.some(prefix => id.startsWith(prefix) || id.startsWith('\0' + prefix))) result[id] = length;
-	}
-
-	return result;
-}
-
 const current = readJson(manifestPath);
 if (!current) {
 	console.error('Missing manifest: ' + manifestPath + ' (run `npm run build` first).');
@@ -90,31 +77,19 @@ if (!current) {
 current.modules = normalizeModules(current.modules);
 
 const bundle = fs.readFileSync(bundlePath, 'utf8');
-const publicMarkers = readJson(path.join(baselineDir, 'markers.json'), []);
-const localMarkers = readJson(path.join(baselineDir, 'markers.local.json'), []);
+const markers = readJson(path.join(baselineDir, 'markers.json'), []);
 
 if (capture) {
-	const publicModules = filterPublic(current.modules);
 	fs.writeFileSync(path.join(baselineDir, 'manifest.public.json'), JSON.stringify({
-		totalRenderedLength: sum(publicModules),
-		modules: publicModules,
-	}, null, 1));
-
-	const counts = {};
-	for (const marker of [...publicMarkers, ...localMarkers]) counts[marker] = countMarker(bundle, marker);
-	fs.writeFileSync(path.join(baselineDir, 'manifest.local.json'), JSON.stringify({
-		totalRenderedLength: current.totalRenderedLength,
+		totalRenderedLength: sum(current.modules),
 		modules: current.modules,
-		markerCounts: counts,
 	}, null, 1));
 
-	console.log('Captured baseline: ' + Object.keys(current.modules).length + ' modules, ' + Object.keys(counts).length + ' markers.');
+	console.log('Captured baseline: ' + Object.keys(current.modules).length + ' modules.');
 	process.exit(0);
 }
 
-const localBaseline = readJson(path.join(baselineDir, 'manifest.local.json'));
-const useLocal = Boolean(localBaseline);
-const baseline = useLocal ? localBaseline : readJson(path.join(baselineDir, 'manifest.public.json'));
+const baseline = readJson(path.join(baselineDir, 'manifest.public.json'));
 if (!baseline) {
 	console.error('No baseline found in scripts/baseline/.');
 	process.exit(1);
@@ -153,7 +128,7 @@ function renameModules(modules) {
 }
 
 baseline.modules = renameModules(baseline.modules);
-const currentModules = useLocal ? current.modules : filterPublic(current.modules);
+const currentModules = current.modules;
 const failures = [];
 
 for (const id of Object.keys(baseline.modules)) {
@@ -176,20 +151,18 @@ if (deviation > tolerance) {
 	failures.push('Total size deviates ' + (deviation * 100).toFixed(1) + '% (baseline ' + baselineTotal + ', current ' + currentTotal + ', tolerance ' + (tolerance * 100) + '%)');
 }
 
-const markers = useLocal ? [...publicMarkers, ...localMarkers] : publicMarkers;
 for (const marker of markers) {
 	const count = countMarker(bundle, marker);
-	const override = ((useLocal ? moves.markerMinimums : moves.publicMarkerMinimums) || {})[marker];
-	const expected = override === undefined ? (useLocal ? (baseline.markerCounts[marker] || 1) : 1) : override;
+	const expected = (moves.markerMinimums || {})[marker] ?? 1;
 	if (count < expected) {
 		failures.push('Marker "' + marker + '" occurs ' + count + ' times, expected at least ' + expected);
 	}
 }
 
 if (failures.length > 0) {
-	console.error('Manifest check FAILED (' + (useLocal ? 'local' : 'public') + ' baseline):');
+	console.error('Manifest check FAILED:');
 	for (const failure of failures) console.error(' - ' + failure);
 	process.exit(1);
 }
 
-console.log('Manifest check passed (' + (useLocal ? 'local' : 'public') + ' baseline): ' + Object.keys(currentModules).length + ' modules, ' + markers.length + ' markers, size deviation ' + (deviation * 100).toFixed(2) + '%.');
+console.log('Manifest check passed: ' + Object.keys(currentModules).length + ' modules, ' + markers.length + ' markers, size deviation ' + (deviation * 100).toFixed(2) + '%.');

@@ -16,15 +16,10 @@
   "packages/standard/src/standard-plugins/",
   "packages/standard/src/policy/",
   "packages/standard/src/report/cpu-stats.ts",
-  "packages/bot/src/warmind.local/",
   "packages/bot/src/plugins.local.ts",
   "packages/bot/src/settings.local.ts",
-  "packages/bot/src/relations.local.ts",
-  "packages/standard/src/globals.ts"
+  "packages/bot/src/relations.local.ts"
  ],
- "markerMinimums": {
-  "SpawnManager": 6
- },
  "renameMaps": [
   "phase3-moves.json"
  ],
@@ -40,10 +35,6 @@
   [
    "src/main.ts",
    "packages/bot/src/main.ts"
-  ],
-  [
-   "src/warmind.local/",
-   "packages/bot/src/warmind.local/"
   ],
   [
    "src/settings.local.ts",

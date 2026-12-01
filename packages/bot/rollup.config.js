@@ -1,4 +1,3 @@
-import fs from 'fs';
 import path from 'path';
 import clear from 'rollup-plugin-clear';
 import commonjs from '@rollup/plugin-commonjs';
@@ -21,9 +20,6 @@ else if ((cfg = require(path.join(repoRoot, 'screeps.json'))[dest]) == null) {
 	throw new Error('Invalid upload destination');
 }
 
-// A local config may add path mappings for a private overlay.
-const localTsconfig = path.join(repoRoot, 'tsconfig.local.json');
-
 export default {
 	input: 'src/main.ts',
 	output: {
@@ -37,7 +33,7 @@ export default {
 		resolve({rootDir: repoRoot, preferBuiltins: false}),
 		commonjs(),
 		typescript({
-			tsconfig: fs.existsSync(localTsconfig) ? localTsconfig : path.join(repoRoot, 'tsconfig.json'),
+			tsconfig: path.join(repoRoot, 'tsconfig.json'),
 			// The sources of all packages are below `packages/`.
 			filterRoot: repoRoot,
 			cacheRoot: path.join(repoRoot, 'node_modules/.cache/rollup-plugin-typescript2'),

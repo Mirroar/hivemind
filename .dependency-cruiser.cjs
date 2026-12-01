@@ -29,7 +29,7 @@ module.exports = {
 		// Count `import type` too: type-level coupling is still coupling.
 		tsPreCompilationDeps: true,
 		doNotFollow: {path: 'node_modules'},
-		// Overlay and local override files are not part of the public tree.
-		exclude: {path: 'warmind\\.local|\\.local\\.ts$'},
+		// Local override files (`settings.local.ts` etc.) are not part of the public tree.
+		exclude: {path: '\\.local\\.ts$'},
 	},
 };

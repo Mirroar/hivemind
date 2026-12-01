@@ -35,7 +35,7 @@ function buildFixture() {
 		'import type {x} from \'utils/store\';',
 		'import {x as y} from \'../utils/store\';',
 		'import _ from \'lodash\';',
-		'import combat from \'@screeps-combat/core\';',
+		'import combat from \'@vendor/lib\';',
 		'import local from \'settings.local\';',
 		'export type T = import(\'utils/map\').Foo;',
 		'export const lazy = async () => import(\'utils/cache\');',
@@ -44,8 +44,8 @@ function buildFixture() {
 	].join('\n'));
 	write('plugin/index.ts', 'export const a = 1;\n');
 	write('main.ts', 'import {a} from \'plugin\';\nimport g from \'role/guard\';\nexport {a, g};\n');
-	write('warmind.local/own.ts', 'import hivemind from \'hivemind\';\nimport g from \'warmind.local/other\';\nexport {hivemind, g};\n');
-	write('warmind.local/other.ts', 'export default 1;\n');
+	write('overlay.local/own.ts', 'import hivemind from \'hivemind\';\nimport g from \'overlay.local/other\';\nexport {hivemind, g};\n');
+	write('overlay.local/other.ts', 'export default 1;\n');
 	write('settings.local.ts', 'export default {};\n');
 
 }
@@ -85,7 +85,7 @@ assert.strictEqual(read('standard/role/guard.ts'), [
 	'import type {x} from \'../utils/store\';',
 	'import {x as y} from \'../utils/store\';',
 	'import _ from \'lodash\';',
-	'import combat from \'@screeps-combat/core\';',
+	'import combat from \'@vendor/lib\';',
 	'import local from \'../../settings.local\';',
 	'export type T = import(\'../utils/map\').Foo;',
 	'export const lazy = async () => import(\'@hivemind-bot/core/utils/cache\');',
@@ -93,7 +93,7 @@ assert.strictEqual(read('standard/role/guard.ts'), [
 	'',
 ].join('\n'));
 assert.strictEqual(read('main.ts'), 'import {a} from \'@hivemind-bot/core/plugin\';\nimport g from \'@hivemind-bot/standard/role/guard\';\nexport {a, g};\n');
-assert.strictEqual(read('warmind.local/own.ts'), 'import hivemind from \'@hivemind-bot/core/hivemind\';\nimport g from \'./other\';\nexport {hivemind, g};\n');
+assert.strictEqual(read('overlay.local/own.ts'), 'import hivemind from \'@hivemind-bot/core/hivemind\';\nimport g from \'./other\';\nexport {hivemind, g};\n');
 assert.ok(count >= 10, 'expected at least 10 rewrites, got ' + count);
 
 
@@ -115,7 +115,7 @@ assert.strictEqual(read('standard/role/guard.ts'), [
 	'import type {x} from \'../utils/store\';',
 	'import {x as y} from \'../utils/store\';',
 	'import _ from \'lodash\';',
-	'import combat from \'@screeps-combat/core\';',
+	'import combat from \'@vendor/lib\';',
 	'import local from \'../../settings.local\';',
 	'export type T = import(\'../utils/map\').Foo;',
 	'export const lazy = async () => import(\'@hivemind-bot/core/utils/cache\');',
@@ -123,7 +123,7 @@ assert.strictEqual(read('standard/role/guard.ts'), [
 	'',
 ].join('\n'));
 assert.strictEqual(read('main.ts'), 'import {a} from \'@hivemind-bot/core/plugin\';\nimport g from \'@hivemind-bot/standard/role/guard\';\nexport {a, g};\n');
-assert.strictEqual(read('warmind.local/own.ts'), 'import hivemind from \'@hivemind-bot/core/hivemind\';\nimport g from \'./other\';\nexport {hivemind, g};\n');
+assert.strictEqual(read('overlay.local/own.ts'), 'import hivemind from \'@hivemind-bot/core/hivemind\';\nimport g from \'./other\';\nexport {hivemind, g};\n');
 assert.ok(count >= 10, 'expected at least 10 rewrites, got ' + count);
 
 // Running again with the new layout must not change anything.

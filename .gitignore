@@ -1,5 +1,4 @@
 packages/*/src/*.local.ts
-packages/*/src/*.local
 dist
 
 docs/superpowers
@@ -11,8 +10,3 @@ screeps.json
 .nyc_output
 .tscache
 .vscode
-
-scripts/baseline/*.local.json
-
-# Local compiler options of the author's private overlay (extra path mappings)
-tsconfig.local.json

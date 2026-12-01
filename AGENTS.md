@@ -101,7 +101,6 @@ npm test
 - `CHANGELOG.md` - Version history
 - `snippets.js` - Console commands for manual bot interaction (not imported by code)
 - `Gruntfile.example.js` - Example Grunt config for deploying to Screeps servers; copy it to `Gruntfile.cjs` (gitignored, holds credentials) for `npm run deploy`
-- `tsconfig.local.json` - Optional, gitignored. Extends `tsconfig.json` with extra `paths` for a private overlay; used by the build if it exists
 - `.dependency-cruiser.cjs` - Dependency rules (`npm run check:deps`)
 - `.gitignore` - Excludes `packages/*/src/*.local.ts`, `dist/`, `node_modules/`, `screeps.json`
 
@@ -214,8 +213,8 @@ Runs on every push:
 - `node scripts/check-packages.cjs` checks the workspace packages: root `workspaces`, lockstep versions, no `sideEffects: false`, declared `dependencies` match the actual imports, no relative import leaves a package.
 - `npm run check` runs all of the above.
 - `node scripts/check-codemod.cjs` is the self-test of `scripts/codemod-imports.cjs`, which rewrites import specifiers after files moved between packages (`--map <moves.json> [--moved] --root <dir> [--write]`, see the script header). `scripts/baseline/phase3-moves.json` is the move map of the core/standard split, also used by `check-manifest` to translate baseline module ids (`renameMaps` in `scripts/baseline/moves.json`).
-- `node scripts/check-no-private.cjs` fails if anything below `packages/*/src` mentions the private bot, the bad apple feature or `@screeps-combat`. Public code must stay free of those; run it after touching room, trade, spawn or planner code.
-- `node scripts/build-pristine.cjs` builds a copy of the working tree **without** gitignored files (no `packages/bot/src/warmind.local`, default `*.local.ts`, no `tsconfig.local.json`) and checks it against the public baseline. This is the check that catches type-level leaks (e.g. reading a `Memory` field that only a private plugin declares).
+- `node scripts/check-no-private.cjs` fails if anything below `packages/*/src`, the `.gitignore` or a `tsconfig*.json` mentions the private bot, the bad apple feature or the private combat library. Public code must stay free of those; run it after touching room, trade, spawn or planner code.
+- `node scripts/build-pristine.cjs` builds a copy of the working tree **without** gitignored files (so the default `*.local.ts` are used) and checks it against the public baseline. This is the check that catches type-level leaks (e.g. reading a `Memory` field that only a private plugin declares).
 - In the game console, `hivemindBot.describe()` lists plugins, phases, processes, roles and services in execution order.
 
 ---
@@ -246,6 +245,8 @@ Runs on every push:
 **Process System:** The bot uses a process-based architecture with a kernel (`packages/core/src/hivemind.ts`) that schedules processes with priorities (ALWAYS, HIGH, LOW). Processes run each game tick.
 
 **Memory Management:** Heavy use of `Memory` object and segmented memory for persistence across ticks. Room intel and room planner use segmented memory to reduce Memory usage.
+
+**Private bot:** The author's own bot lives in a separate, private repository next to this one. It consumes `@hivemind-bot/core` and `@hivemind-bot/standard` and adds its behaviour as a plugin (`createBot([...standardPlugins, privatePlugin])`). Nothing private belongs into this tree: no code, settings, season code, ignore entries or compiler paths. Anything the private bot needs from the standard bot becomes a plugin seam here (see below).
 
 **Policy seams:** Standard code must not know about special rooms or shards of a particular plugin. It asks the `RoomPolicy` / `ShardPolicy` services (`packages/standard/src/policy/`) instead: is a room reserved, should resources be sent there, does it need a custom planner variation builder, and so on. Defaults describe a bot without special rooms. A plugin overrides the service in its `services` with a subclass. For behaviour that does not fit a question, classes expose small overridable hook methods (e.g. `UpgraderSpawnRole.limitUpgraderAmount`, `BuilderSpawnRole.getExtraWorkParts`, `TradeProcess.manageSpecialRoomEnergyTrade`); plugins replace the class through `spawnRoles` or by overriding a process spec with the same `id`.
 

@@ -15,8 +15,8 @@
  *    `dependencies`,
  *  - no relative import leaves its package.
  *
- * Gitignored overlay files (`*.local.ts`, `warmind.local/`) are not part of
- * the public tree and are skipped.
+ * Gitignored override files (`*.local.ts`) are not part of the public tree and
+ * are skipped.
  *
  * Usage: node scripts/check-packages.cjs
  */
@@ -72,7 +72,7 @@ for (const name of Object.keys(manifests)) {
 	const dependencies = manifest.dependencies || {};
 	const used = new Set();
 
-	const files = listFiles(layout.srcDir(name), ['warmind.local']).filter(file => !/\.local\.ts$/.test(file));
+	const files = listFiles(layout.srcDir(name)).filter(file => !/\.local\.ts$/.test(file));
 	for (const file of files) {
 		for (const {spec} of scanSpecifiers(file, fs.readFileSync(file, 'utf8'))) {
 			if (spec.startsWith('.')) {

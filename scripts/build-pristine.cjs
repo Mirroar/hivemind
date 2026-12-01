@@ -2,14 +2,13 @@
 
 /**
  * Builds a copy of the public tree that contains no gitignored files (no
- * `packages/bot/src/warmind.local`, no `*.local.ts`, no local baselines) and runs the
- * manifest check against the public baseline.
+ * `*.local.ts` override files, so the bot is built with the default settings,
+ * relations and plugins) and runs the manifest check against the public baseline.
  *
  * Usage: node scripts/build-pristine.cjs [--dir <path>] [--keep]
  *
  * The copy contains tracked and untracked-but-not-ignored files of the working
- * tree (so uncommitted work is verified). Local compiler options live in the
- * gitignored `tsconfig.local.json`, which is therefore not part of the copy.
+ * tree (so uncommitted work is verified).
  * The copy gets its own `node_modules` directory: every entry is symlinked from
  * this checkout, except the workspace links (`@hivemind-bot/*`,
  * `screeps-bot-hivemind`), which are created to point into the copy. Otherwise
