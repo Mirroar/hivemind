@@ -4,7 +4,7 @@
  *
  * Copy to `src/plugins.local.ts` to use this.
  */
-import type {Plugin} from 'plugin/types';
+import type {Plugin} from '@hivemind-bot/core';
 
 const plugins: Plugin[] = [];
 

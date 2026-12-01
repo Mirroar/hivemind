@@ -1,3 +1,4 @@
+import fs from 'fs';
 import clear from 'rollup-plugin-clear';
 import commonjs from '@rollup/plugin-commonjs';
 import resolve from '@rollup/plugin-node-resolve';
@@ -27,7 +28,11 @@ export default {
 		clear({targets: ['dist']}),
 		resolve({rootDir: './src', preferBuiltins: false}),
 		commonjs(),
-		typescript({tsconfig: './tsconfig.json', filterRoot: './src'}),
+		typescript({
+			// A local config may add path mappings for a private overlay.
+			tsconfig: fs.existsSync('./tsconfig.local.json') ? './tsconfig.local.json' : './tsconfig.json',
+			filterRoot: './src',
+		}),
 		terser({
 			format: {
 				comments: false

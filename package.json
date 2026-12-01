@@ -33,7 +33,8 @@
 		"build": "rollup -c",
 		"deploy": "rollup -c && grunt screeps --gruntfile Gruntfile.cjs",
 		"test": "xo",
-		"check": "node scripts/check-manifest.cjs && node scripts/check-plugins.cjs"
+		"check": "node scripts/check-manifest.cjs && node scripts/check-plugins.cjs && node scripts/check-layers.cjs && node scripts/check-core-types.cjs && npm run check:deps",
+		"check:deps": "depcruise src/core src/standard src/main.ts --config .dependency-cruiser.cjs"
 	},
 	"devDependencies": {
 		"@babel/core": "^7.15.0",
@@ -41,6 +42,7 @@
 		"@rollup/plugin-node-resolve": "^13.0.4",
 		"@types/lodash": "^3.10.6",
 		"@types/node": "^13.13.52",
+		"dependency-cruiser": "^12.12.2",
 		"eslint-import-resolver-typescript": "^2.7.1",
 		"grunt": "^1.4.1",
 		"grunt-screeps": "^1.5.0",
@@ -74,6 +76,7 @@
 				"error",
 				{
 					"ignore": [
+						"^@hivemind-bot/",
 						"plugins.local",
 						"relations.local",
 						"settings.local"
@@ -84,7 +87,7 @@
 				"error",
 				{
 					"allow": [
-						"prototype/*",
+						"**/prototype/*",
 						"**/constants"
 					]
 				}
@@ -118,6 +121,13 @@
 			"scripts/prebuild.cjs",
 			"scripts/check-manifest.cjs",
 			"scripts/check-plugins.cjs",
+			".dependency-cruiser.cjs",
+			".dependency-cruiser.resolve.cjs",
+			"scripts/check-layers.cjs",
+			"scripts/check-core-types.cjs",
+			"scripts/check-codemod.cjs",
+			"scripts/codemod-imports.cjs",
+			"scripts/lib/resolve-imports.cjs",
 			"scripts/rollup-plugin-manifest.js"
 		],
 		"settings": {

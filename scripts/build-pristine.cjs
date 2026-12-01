@@ -8,8 +8,9 @@
  * Usage: node scripts/build-pristine.cjs [--dir <path>] [--keep]
  *
  * The copy contains tracked and untracked-but-not-ignored files of the working
- * tree (so uncommitted work is verified), with `tsconfig.json` taken from HEAD
- * to drop local path mappings. `node_modules` is symlinked from this checkout.
+ * tree (so uncommitted work is verified). Local compiler options live in the
+ * gitignored `tsconfig.local.json`, which is therefore not part of the copy.
+ * `node_modules` is symlinked from this checkout.
  */
 
 const {execFileSync} = require('child_process');
@@ -41,7 +42,6 @@ for (const file of files) {
 	copied++;
 }
 
-fs.writeFileSync(path.join(baseDir, 'tsconfig.json'), execFileSync('git', ['show', 'HEAD:tsconfig.json'], {cwd: root, encoding: 'utf8'}));
 fs.symlinkSync(path.join(root, 'node_modules'), path.join(baseDir, 'node_modules'));
 
 console.log('Copied ' + copied + ' files to ' + baseDir);

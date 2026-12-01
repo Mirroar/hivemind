@@ -21,6 +21,8 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - run: npm install
     - run: npm run build --if-present
+    - name: Verify bundle and layering
+      run: npm run check
     - name: Run linter
       run: |
         # For PR branches, only lint changed files to avoid failing on pre-existing issues

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The bot is now assembled from plugins (`src/plugin/`, `src/standard-plugins/`). Processes, creep roles, spawn roles and container services are declared by plugins instead of `src/main.ts` and `src/container-factory.ts`. Bot behavior is unchanged.
 - `src/plugins.local.ts` (created from `plugins.local.example.ts` on build) can install additional plugins after the standard ones.
 - The `onGlobalReset`, `onTick` and `onTickLate` settings were removed; use plugin hooks (`hooks.onGlobalReset`, `hooks.beforeCreeps`, `hooks.afterCreeps`) instead.
+- The source is split into `src/core` (kernel, plugin API, settings and relations mechanism) and `src/standard` (the standard bot). Core never imports standard code; imports across the two use `@hivemind-bot/core/...` and `@hivemind-bot/standard/...` instead of paths relative to `src`. Bot behavior is unchanged. Forks that only edit `src/settings.local.ts`, `src/relations.local.ts` or `src/plugins.local.ts` are not affected, except that these files should import from the new locations (see `plugins.local.example.ts`).
+- `src/settings.default.ts` moved to `src/standard/settings.default.ts` and is now provided by the `standard.base` plugin; local settings and relations are passed to `createBot()` by `src/main.ts`.
+- `npm run check` now also verifies the layering (`scripts/check-layers.cjs`, `scripts/check-core-types.cjs`, dependency-cruiser) and runs in CI.
 - `hivemindBot.describe()` can be called in the console to list everything the bot runs.
 
 ## [3.0.0] - 2026-01-06

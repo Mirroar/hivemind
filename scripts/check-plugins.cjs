@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Checks the pure logic of the plugin resolver (`src/plugin/resolve.ts`).
+ * Checks the pure logic of the plugin resolver (`src/core/plugin/resolve.ts`).
  *
  * The module is transpiled in memory with the TypeScript compiler, so no
  * game globals or build are required.
@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const ts = require('typescript');
 
-const file = path.join(__dirname, '..', 'src', 'plugin', 'resolve.ts');
+const file = path.join(__dirname, '..', 'src', 'core', 'plugin', 'resolve.ts');
 const source = fs.readFileSync(file, 'utf8');
 const {outputText} = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019}});
 const moduleExports = {};

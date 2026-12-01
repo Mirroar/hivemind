@@ -99,7 +99,7 @@ If you want to have the ability to stand up against other strong players, you wi
 
 ### Customization
 
-To adjust the bot's behavior to your liking, you may copy `settings.local.example.ts` to `src/settings.local.ts` and override any of the settings from `src/settings.default.ts`.
+To adjust the bot's behavior to your liking, you may copy `settings.local.example.ts` to `src/settings.local.ts` and override any of the settings from `src/standard/settings.default.ts`.
 
 Customize diplomatic relations by copying `relations.local.example.ts` to `src/relations.local.ts` and adjusting it to your needs.
 

@@ -13,7 +13,9 @@
  * - manifest.local.json / markers.local.json: gitignored, include private modules
  *   and strings. If present, they are used in addition to the public ones.
  * - moves.json: `removed` module ids that may vanish, `addedPrefixes` of modules
- *   that may appear, `markerMinimums` to set the expected count of a marker in
+ *   that may appear, `renameMaps` (files in this directory with a `moves` object
+ *   of old to new paths below `src/`) for modules that were moved since the
+ *   baseline was captured, `markerMinimums` to set the expected count of a marker in
  *   local (overlay) mode and `publicMarkerMinimums` for the same in public mode
  *   (markers whose references were deliberately consolidated or moved).
  */
@@ -116,6 +118,28 @@ if (!baseline) {
 }
 
 const moves = readJson(path.join(baselineDir, 'moves.json'), {removed: [], addedPrefixes: []});
+
+// Files that were moved after the baseline was captured: translate the
+// baseline's module ids to their current location.
+const renames = {};
+for (const mapFile of moves.renameMaps || []) {
+	const map = readJson(path.join(baselineDir, mapFile), {moves: {}});
+	for (const [from, to] of Object.entries(map.moves)) renames[from] = to;
+}
+
+function renameModules(modules) {
+	const result = {};
+	for (const [id, length] of Object.entries(modules)) {
+		const virtual = id.startsWith('\0') ? '\0' : '';
+		const plain = virtual ? id.slice(1) : id;
+		const moved = plain.startsWith('src/') ? renames[plain.slice(4)] : undefined;
+		result[moved === undefined ? id : virtual + 'src/' + moved] = length;
+	}
+
+	return result;
+}
+
+baseline.modules = renameModules(baseline.modules);
 const currentModules = useLocal ? current.modules : filterPublic(current.modules);
 const failures = [];
 

@@ -11,9 +11,11 @@
   "node_modules/fflate/esm/browser.js"
  ],
  "addedPrefixes": [
-  "src/plugin/",
-  "src/standard-plugins/",
-  "src/policy/",
+  "src/core/plugin/",
+  "src/core/index.ts",
+  "src/standard/standard-plugins/",
+  "src/standard/policy/",
+  "src/standard/report/cpu-stats.ts",
   "src/warmind.local/",
   "src/plugins.local.ts",
   "src/settings.local.ts",
@@ -21,5 +23,8 @@
  ],
  "markerMinimums": {
   "SpawnManager": 6
- }
+ },
+ "renameMaps": [
+  "phase3-moves.json"
+ ]
 }

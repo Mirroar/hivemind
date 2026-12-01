@@ -5,7 +5,6 @@
     "target": "es2017",
     "moduleResolution": "Node",
     "outDir": "dist",
-    "baseUrl": "./src",
     "sourceMap": true,
     "strict": false,
     "experimentalDecorators": true,
@@ -16,7 +15,12 @@
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules/typed-screeps"
-    ]
+    ],
+    "paths": {
+      "@hivemind-bot/core": ["./src/core/index.ts"],
+      "@hivemind-bot/core/*": ["./src/core/*"],
+      "@hivemind-bot/standard/*": ["./src/standard/*"]
+    }
   },
   "exclude": [
     "node_modules",

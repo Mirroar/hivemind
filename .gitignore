@@ -12,3 +12,6 @@ screeps.json
 .vscode
 
 scripts/baseline/*.local.json
+
+# Local compiler options of the author's private overlay (extra path mappings)
+tsconfig.local.json
