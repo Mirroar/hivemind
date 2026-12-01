@@ -11,7 +11,10 @@
  *  5. the generated `exports` entries of the manifests are up to date, and
  *     every `@hivemind-bot/<pkg>/<path>` specifier used by any source resolves
  *     through the target's `exports` (JS) and `typesVersions` (types) to a file,
- *  6. the tarballs (`npm pack --dry-run`) contain exactly the intended files.
+ *  6. the entry modules reference the ambient declarations (consumers get the
+ *     Screeps API, the Profiler typings and the setting keys without any
+ *     tsconfig `include`),
+ *  7. the tarballs (`npm pack --dry-run`) contain exactly the intended files.
  *
  * Usage: node scripts/check-dist.cjs [--no-tarballs]
  *
@@ -208,7 +211,26 @@ for (const name of libraries) {
 	if (!mapping || mapping[0] !== 'dist/*') problems.push('packages/' + name + '/package.json: typesVersions must map "*" to dist/*');
 }
 
-// 6. Tarball contents.
+// 6. Ambient declarations are referenced from the entry modules.
+const references = {
+	'core/index.d.ts': ['screeps-api.d.ts', 'utils/Profiler/typings.d.ts'],
+	'standard/globals.d.ts': ['settings.d.ts'],
+	'standard/standard-plugins/index.d.ts': ['settings.d.ts'],
+};
+for (const [entry, expected] of Object.entries(references)) {
+	const [name, ...parts] = entry.split('/');
+	const file = path.join(layout.distDirOf(name), ...parts);
+	if (!fs.existsSync(file)) continue;
+
+	const found = [...fs.readFileSync(file, 'utf8').matchAll(/^\/\/\/ <reference path="([^"]+)" \/>$/gm)].map(match => path.resolve(path.dirname(file), match[1]));
+	for (const declaration of expected) {
+		const target = path.join(layout.distDirOf(name), declaration);
+		if (!found.includes(target)) problems.push(rel(file) + ': must reference ' + declaration);
+		else if (!fs.existsSync(target)) problems.push(rel(file) + ': referenced ' + declaration + ' does not exist');
+	}
+}
+
+// 7. Tarball contents.
 if (!process.argv.includes('--no-tarballs')) {
 	const {execFileSync} = require('child_process');
 	const allowedLibrary = /^(dist\/.+\.(js|d\.ts)|package\.json|README\.md|LICENSE|CHANGELOG\.md)$/;

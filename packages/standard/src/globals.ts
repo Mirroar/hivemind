@@ -1,3 +1,6 @@
+// The references make consumers of the compiled package see the ambient declarations.
+/* eslint-disable @typescript-eslint/triple-slash-reference */
+/// <reference path="./settings.d.ts" />
 /**
  * Side-effect imports every bot built on the standard plugins needs.
  *

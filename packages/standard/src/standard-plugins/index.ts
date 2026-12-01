@@ -1,3 +1,7 @@
+// The references make consumers of the compiled package see the ambient declarations.
+/* eslint-disable @typescript-eslint/triple-slash-reference */
+/// <reference path="../settings.d.ts" />
+
 import {standardBase} from './base';
 import {standardEmpire} from './empire';
 import {standardStrategy} from './strategy';

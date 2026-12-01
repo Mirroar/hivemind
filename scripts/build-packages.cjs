@@ -31,6 +31,28 @@ function copyAmbientDeclarations(name) {
 }
 
 /**
+ * `tsc` keeps `/// <reference path>` lines of declaration files pointing at the
+ * source file (`../src/screeps-api.d.ts`). The referenced ambient declarations
+ * are copied into `dist`, so the references are redirected there.
+ */
+function redirectReferences(name) {
+	const srcDir = layout.srcDir(name);
+	const distDir = layout.distDirOf(name);
+	for (const file of listFiles(distDir).filter(file => file.endsWith('.d.ts'))) {
+		const text = fs.readFileSync(file, 'utf8');
+		const updated = text.replace(/^(\/\/\/ <reference path=")([^"]+)(" \/>)$/gm, (line, before, reference, after) => {
+			const target = path.resolve(path.dirname(file), reference);
+			if (!target.startsWith(srcDir + path.sep)) return line;
+
+			let relative = path.relative(path.dirname(file), path.join(distDir, path.relative(srcDir, target))).split(path.sep).join('/');
+			if (!relative.startsWith('.')) relative = './' + relative;
+			return before + relative + after;
+		});
+		if (updated !== text) fs.writeFileSync(file, updated);
+	}
+}
+
+/**
  * Rewrites the `exports` map of a package: the root (core only), the `./*`
  * pattern for modules, and one explicit entry for every directory that has an
  * `index.js`, because patterns do not resolve directory specifiers such as
@@ -75,6 +97,7 @@ for (const name of ['core', 'standard']) {
 	}
 
 	copyAmbientDeclarations(name);
+	redirectReferences(name);
 	writeExports(name);
 }
 
