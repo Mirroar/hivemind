@@ -23,7 +23,7 @@
 		"build:packages": "node scripts/build-packages.cjs",
 		"deploy": "npm run deploy -w screeps-bot-hivemind",
 		"test": "xo",
-		"check": "node scripts/check-manifest.cjs && node scripts/check-plugins.cjs && node scripts/check-layers.cjs && node scripts/check-core-types.cjs && node scripts/check-packages.cjs && npm run check:deps",
+		"check": "node scripts/check-manifest.cjs && node scripts/check-plugins.cjs && node scripts/check-layers.cjs && node scripts/check-core-types.cjs && node scripts/check-packages.cjs && npm run check:deps && npm run build:packages && node scripts/check-dist.cjs && node scripts/check-consumer.cjs",
 		"check:deps": "depcruise packages/core/src packages/standard/src packages/bot/src/main.ts --config .dependency-cruiser.cjs"
 	},
 	"devDependencies": {

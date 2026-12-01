@@ -14,6 +14,7 @@ Welcome to Hivemind, an open-source AI bot designed to autonomously operate with
   - [Limitations](#limitations)
   - [Reasoning](#reasoning)
 - [Customization](#customization)
+  - [Building your own bot](#building-your-own-bot)
 - [Manual Interaction](#manual-interaction)
 - [Contributing](#contributing)
 - [License](#license)
@@ -111,6 +112,39 @@ The repository is an npm-workspaces monorepo:
 - `packages/core` (`@hivemind-bot/core`): the kernel, the plugin API and the settings and relations mechanism.
 - `packages/standard` (`@hivemind-bot/standard`): the standard bot, built as plugins for core.
 - `packages/bot` (`screeps-bot-hivemind`): the entry point and build configuration; this is the package that gets bundled into `dist/main.js`.
+
+### Building your own bot
+
+`@hivemind-bot/core` (kernel and plugin API) and `@hivemind-bot/standard` (the standard bot, as plugins) are published as compiled ES modules with type declarations. To build a bot on top of them, add them to a TypeScript project that is bundled for Screeps (rollup or webpack; the packages use extensionless relative imports, so they have to be bundled):
+
+```
+npm install @hivemind-bot/core @hivemind-bot/standard
+npm install --save-dev typescript @types/lodash @types/node
+```
+
+```ts
+// src/main.ts
+// Enhances the game object prototypes. Must be imported for its effects, first.
+import '@hivemind-bot/standard/globals';
+
+import {createBot, definePlugin} from '@hivemind-bot/core';
+import {standardPlugins} from '@hivemind-bot/standard/standard-plugins';
+
+const myPlugin = definePlugin({
+	name: 'my-plugin',
+	settings: {/* override defaults of the standard bot */},
+	services: container => {/* replace or add container services */},
+});
+
+export const {loop} = createBot([...standardPlugins, myPlugin]);
+```
+
+A plugin can contribute settings, container services, creep roles, spawn roles, processes and hooks; later plugins override earlier ones. Call `hivemindBot.describe()` in the game console to see what is installed and in which order it runs. Behavior that is meant to be changed is exposed through the policy services (`RoomPolicy`, `ShardPolicy`) and small overridable methods, see `AGENTS.md`.
+
+Notes:
+- Import `@hivemind-bot/core` and `@hivemind-bot/standard/globals` (or `standard-plugins`) from your entry point: importing them makes TypeScript load the Screeps API, setting keys and other global declarations of the packages. You do not need to list them in `tsconfig.json`.
+- Use the same compiler options as this repository's `tsconfig.json` (`strict: false`, `noImplicitAny: false`, ...). `scripts/consumer-fixture` is a minimal project that builds against the packed packages and is checked in CI.
+- Both packages and `screeps-bot-hivemind` are released with the same version.
 
 ## Manual interaction
 

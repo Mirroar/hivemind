@@ -5,7 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `@hivemind-bot/core` and `@hivemind-bot/standard` are published as compiled ES modules with type declarations, so other bots can be built on the same architecture (see "Building your own bot" in the README). All three packages are released with the same version.
+- `npm run build:packages` compiles the library packages; `scripts/check-dist.cjs` and `scripts/check-consumer.cjs` verify the compiled output and that a bot can be built against the packed packages; `scripts/release.cjs` and `RELEASING.md` describe and support releases.
+
 ### Changed
+- `screeps-bot-hivemind` no longer lists `@hivemind-bot/core` and `@hivemind-bot/standard` as dependencies (the published bundle is self-contained), and its tarball now contains README, LICENSE and CHANGELOG.
 - The repository is now an npm-workspaces monorepo: `src/core` is `packages/core` (`@hivemind-bot/core`), `src/standard` is `packages/standard` (`@hivemind-bot/standard`), and the entry point `src/main.ts`, the build configuration and the `*.local.example.ts` files are in `packages/bot` (`screeps-bot-hivemind`, still the package that is released). Import specifiers and bot behavior are unchanged; the bundle is byte-identical.
 - **Forks that edit local files:** move `src/settings.local.ts`, `src/relations.local.ts` and `src/plugins.local.ts` to `packages/bot/src/`. The build output is now `packages/bot/dist/main.js`, so deploy configurations (e.g. the `dist` task in a `Gruntfile`) must point there; `npm run build` and `npm run deploy` still work from the repository root.
 - The build no longer reads an optional `tsconfig.local.json`. A private bot is now a separate project that uses the packages as a plugin consumer (`createBot([...standardPlugins, myPlugin])`) and brings its own build configuration; the entry point gained `@hivemind-bot/standard/globals` for the side-effect imports (prototypes, console managers) every such entry needs.

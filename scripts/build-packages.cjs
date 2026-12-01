@@ -8,7 +8,10 @@
  * Ambient declaration files (`*.d.ts` in `src`) are not emitted by `tsc`, they
  * are copied to the same relative path in `dist`.
  *
- * Usage: node scripts/build-packages.cjs [--no-clean]
+ * `--if-stale` (used by `prepack`) skips the build when `dist` of both packages is
+ * newer than every source file, so packing does not recompile every time.
+ *
+ * Usage: node scripts/build-packages.cjs [--no-clean] [--if-stale]
  */
 
 const {execFileSync} = require('child_process');
@@ -19,6 +22,19 @@ const {listFiles} = require('./lib/resolve-imports.cjs');
 
 const tsc = require.resolve('typescript/bin/tsc');
 const clean = !process.argv.includes('--no-clean');
+
+if (process.argv.includes('--if-stale')) {
+	const newest = (dir, filter) => listFiles(dir).filter(filter).reduce((time, file) => Math.max(time, fs.statSync(file).mtimeMs), 0);
+	const sources = ['core', 'standard'].map(name => Math.max(newest(layout.srcDir(name), () => true), fs.statSync(path.join(layout.packageDir(name), 'tsconfig.build.json')).mtimeMs));
+	const outputs = ['core', 'standard'].map(name => {
+		const marker = path.join(layout.distDirOf(name), 'all-declarations.d.ts');
+		return fs.existsSync(marker) ? fs.statSync(marker).mtimeMs : 0;
+	});
+	if (Math.min(...outputs) > Math.max(...sources)) {
+		console.log('Packages are up to date.');
+		process.exit(0);
+	}
+}
 
 function copyAmbientDeclarations(name) {
 	const srcDir = layout.srcDir(name);

@@ -34,7 +34,7 @@
 		"access": "public"
 	},
 	"scripts": {
-		"prepack": "node ../../scripts/build-packages.cjs && node ../../scripts/copy-package-docs.cjs"
+		"prepack": "node ../../scripts/build-packages.cjs --if-stale && node ../../scripts/copy-package-docs.cjs"
 	},
 	"exports": {
 		"./*": "./dist/*.js",

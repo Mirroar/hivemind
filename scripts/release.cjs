@@ -125,6 +125,7 @@ function pack(outDir, dirty) {
 	fs.mkdirSync(outDir, {recursive: true});
 
 	console.log('Packing core and standard ...');
+	run('node', ['scripts/build-packages.cjs']);
 	for (const name of ['core', 'standard']) {
 		run('npm', ['pack', '--pack-destination', outDir], {cwd: layout.packageDir(name)});
 	}
