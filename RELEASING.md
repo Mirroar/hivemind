@@ -25,6 +25,15 @@ Use Node 16 (`source ~/.nvm/nvm.sh && nvm use 16`). Publishing is done by hand, 
 6. **Check the registry.** `node scripts/check-consumer.cjs --registry` builds the fixture bot against the published versions.
 7. **Tag.** `git tag v<x.y.z>` and push the tag; fast-forward `master` to the release commit.
 
+## Prereleases
+
+Versions like `4.0.0-alpha.1` use the same procedure with two differences:
+
+- **Publish with `--tag next`** (`npm publish <tarball> --tag next`) for all three packages. Without `--tag`, npm 8 puts the prerelease on the `latest` dist-tag, so `npm i screeps-bot-hivemind` would install it. Check afterwards with `npm dist-tag ls <package>`: `latest` must still point at the last stable version.
+- Consumers opt in with `npm i @hivemind-bot/core@next` (or the exact version). `check-consumer.cjs --registry` installs exact versions, so it works unchanged.
+
+Prereleases are ordered by semver (`4.0.0-alpha.1` < `4.0.0-alpha.2` < `4.0.0-beta.1` < `4.0.0`), `release.cjs version` accepts them. The CHANGELOG entries stay under `## [Unreleased]` (or a `## [4.0.0-alpha.1]` heading) until the final release.
+
 ## Rollback
 
 A published version cannot be replaced. Publish a fixed version, and `npm deprecate <package>@<version> "<reason>"` the broken one. `npm unpublish` is only possible within 72 hours of publishing and should be a last resort.

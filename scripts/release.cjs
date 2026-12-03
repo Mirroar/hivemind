@@ -46,16 +46,30 @@ function fail(message) {
 }
 
 function parseVersion(version) {
-	const match = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/.exec(version);
-	return match ? match.slice(1, 4).map(Number) : null;
+	const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(version);
+	if (!match) return null;
+	return {numbers: match.slice(1, 4).map(Number), pre: match[4] ? match[4].split('.') : []};
 }
 
+// Semver precedence: a prerelease is lower than its release, prerelease identifiers compare one by one
+// (numeric ones numerically and lower than alphanumeric ones, a shorter list is lower).
 function isGreater(a, b) {
 	for (let index = 0; index < 3; index++) {
-		if (a[index] !== b[index]) return a[index] > b[index];
+		if (a.numbers[index] !== b.numbers[index]) return a.numbers[index] > b.numbers[index];
 	}
 
-	return false;
+	if (a.pre.length === 0 || b.pre.length === 0) return a.pre.length === 0 && b.pre.length > 0;
+
+	for (let index = 0; index < Math.min(a.pre.length, b.pre.length); index++) {
+		const [x, y] = [a.pre[index], b.pre[index]];
+		if (x === y) continue;
+		const [xNumeric, yNumeric] = [/^\d+$/.test(x), /^\d+$/.test(y)];
+		if (xNumeric && yNumeric) return Number(x) > Number(y);
+		if (xNumeric !== yNumeric) return yNumeric;
+		return x > y;
+	}
+
+	return a.pre.length > b.pre.length;
 }
 
 function tarballName(manifest) {
@@ -64,7 +78,7 @@ function tarballName(manifest) {
 
 function version(newVersion) {
 	const parsed = parseVersion(newVersion || '');
-	if (!parsed) fail('"' + newVersion + '" is not a version (x.y.z)');
+	if (!parsed) fail('"' + newVersion + '" is not a version (x.y.z or x.y.z-alpha.n)');
 
 	const rootManifestFile = path.join(root, 'package.json');
 	const manifests = packageNames.map(name => ({file: manifestFile(name), data: readJson(manifestFile(name))}));
