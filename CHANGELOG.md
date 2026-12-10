@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `@hivemind-bot/core` and `@hivemind-bot/standard` are published as compiled ES modules with type declarations, so other bots can be built on the same architecture (see "Building your own bot" in the README). All three packages are released with the same version.
 - `npm run build:packages` compiles the library packages; `scripts/check-dist.cjs` and `scripts/check-consumer.cjs` verify the compiled output and that a bot can be built against the packed packages; `scripts/release.cjs` and `RELEASING.md` describe and support releases.
 
+### Fixed
+- The nav mesh no longer crashes with `Cannot read properties of null (reading '7')` when a path leads to a room at the edge of the world. `Game.map.describeExits` returns `null` for rooms that cannot be queried, and the exit information was dereferenced without a check. Rooms that cannot be queried are now skipped, and exits towards them are not used, so the nav mesh simply doesn't exit in that direction.
+
 ### Changed
 - Room planning now waits until there is intel on all rooms adjacent to the room via an exit (rooms we can't enter, i.e. closed or in a different zone than ours, excluded) before generating a plan, so early plans no longer get replaced when scouts report back. Planning proceeds anyway after 3000 ticks of waiting.
 - The repository is now an npm-workspaces monorepo: `src/core` is `packages/core` (`@hivemind-bot/core`), `src/standard` is `packages/standard` (`@hivemind-bot/standard`), and the entry point `src/main.ts`, the build configuration and the `*.local.example.ts` files are in `packages/bot` (`screeps-bot-hivemind`, still the package that is released). Import specifiers and bot behavior are unchanged; the bundle is byte-identical.

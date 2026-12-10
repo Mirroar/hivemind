@@ -104,9 +104,15 @@ export default class NavMesh {
 		// No need to update specific data with provisional data.
 		if (!Game.rooms[roomName] && this.memory.rooms[roomName] && !this.memory.rooms[roomName]?.provisional) return;
 
+		// Rooms that cannot be queried (rooms at the edge of the world and
+		// rooms that don't exist on this shard) have no exit information, and
+		// there is no nav mesh for them.
+		const roomExits = Game.map.describeExits(roomName);
+		if (!roomExits) return;
+
 		this.terrain = new Room.Terrain(roomName);
 		this.costMatrix = getCostMatrix(roomName, {ignoreMilitary: true}).clone();
-		const exits = this.getExitInfo(roomName);
+		const exits = this.getExitInfo(roomName, roomExits);
 		const regions = this.getRegions(exits);
 		const paths = this.getConnectingPaths(regions, roomName);
 		// @todo If we want to be really specific, we should have the portals
@@ -155,23 +161,34 @@ export default class NavMesh {
 	/**
 	 * Detects groups of exit tiles in a room.
 	 *
+	 * @param {String} roomName
+	 *   Name of the target room.
+	 * @param {Object} roomExits
+	 *   Exit information of the room, as returned by `Game.map.describeExits`.
+	 *   Looked up automatically if not given.
+	 *
 	 * @return {Object[]}
 	 *   An array of exit information objects.
 	 */
-	getExitInfo(roomName: string): ExitInfo[] {
+	getExitInfo(roomName: string, roomExits: ExitsInformation = Game.map.describeExits(roomName)): ExitInfo[] {
+		if (!roomExits) {
+			// The room cannot be queried.
+			return [];
+		}
+
 		const exits: ExitInfo[] = [
-			...this.collectExitGroups(roomName, LEFT, true, 0),
-			...this.collectExitGroups(roomName, RIGHT, true, 49),
-			...this.collectExitGroups(roomName, TOP, false, 0),
-			...this.collectExitGroups(roomName, BOTTOM, false, 49),
+			...this.collectExitGroups(roomName, roomExits, LEFT, true, 0),
+			...this.collectExitGroups(roomName, roomExits, RIGHT, true, 49),
+			...this.collectExitGroups(roomName, roomExits, TOP, false, 0),
+			...this.collectExitGroups(roomName, roomExits, BOTTOM, false, 49),
 		];
 
 		return exits;
 	}
 
-	collectExitGroups(roomName: string, dir: DirectionConstant, vertical: boolean, offset: number): ExitInfo[] {
+	collectExitGroups(roomName: string, roomExits: ExitsInformation, dir: DirectionConstant, vertical: boolean, offset: number): ExitInfo[] {
 		const exits: ExitInfo[] = [];
-		const isAvailable = this.isAvailableExitDirection(roomName, dir);
+		const isAvailable = this.isAvailableExitDirection(roomName, dir, roomExits);
 		let groupId = 1;
 		let currentStart: number = null;
 		let nextId = (groupId++) + (10 * (dir - 1));
@@ -204,9 +221,19 @@ export default class NavMesh {
 		return exits;
 	}
 
-	isAvailableExitDirection(roomName: string, dir: DirectionConstant): boolean {
-		const otherRoomName = Game.map.describeExits(roomName)[dir];
+	isAvailableExitDirection(roomName: string, dir: DirectionConstant, roomExits: ExitsInformation = Game.map.describeExits(roomName)): boolean {
+		if (!roomExits) {
+			// The room cannot be queried.
+			return false;
+		}
+
+		const otherRoomName = roomExits[dir];
 		if (!otherRoomName) return false;
+
+		// Rooms at the edge of the world cannot be queried. We can't path
+		// through them, so we treat them as if there was no exit in that
+		// direction.
+		if (!Game.map.describeExits(otherRoomName)) return false;
 
 		//return Game.map.getRoomStatus(otherRoomName).status === Game.map.getRoomStatus(roomName).status;
 		return true;

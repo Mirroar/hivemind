@@ -507,8 +507,9 @@ export default class RoomIntel {
 	}
 
 	gatherExitIntel(roomName: string) {
-		// Remember room exits.
-		this.memory.exits = Game.map.describeExits(roomName);
+		// Remember room exits. Rooms that don't exist on this shard have no
+		// exit information.
+		this.memory.exits = Game.map.describeExits(roomName) || {};
 
 		for (const dir in this.memory.exits) {
 			if (!this.isAvailableExitDirection(roomName, this.memory.exits[dir])) delete this.memory.exits[dir];
