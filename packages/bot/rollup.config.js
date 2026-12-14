@@ -6,7 +6,6 @@ import screeps from 'rollup-plugin-screeps';
 import {terser} from 'rollup-plugin-terser';
 import ts from 'typescript';
 import typescript from 'rollup-plugin-typescript2';
-import manifest from '../../scripts/rollup-plugin-manifest.js';
 
 // This config is run by `npm run build` with `packages/bot` as the working
 // directory; everything shared lives in the repository root.
@@ -67,7 +66,6 @@ export default {
 			},
 			compress: false
 		}),
-		manifest({root: repoRoot}),
 		screeps({config: cfg, dryRun: cfg == null}),
 	],
 };

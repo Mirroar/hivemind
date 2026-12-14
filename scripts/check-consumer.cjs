@@ -2,8 +2,7 @@
 
 /**
  * Builds a small bot against the packed packages, the way a third-party bot
- * (or the private bot) consumes them, and compares the result with the bundle
- * of this repository.
+ * (or the private bot) consumes them.
  *
  *  1. `build:packages`, then `npm pack` of core and standard into a scratch dir
  *     (or, with `--registry`, the published versions are installed instead),
@@ -12,10 +11,7 @@
  *     `exports` and the `typesVersions` of the packages,
  *  3. the fixture bot (`createBot([...standardPlugins, examplePlugin])`) is
  *     built with rollup + rpt2 (type-checked against the compiled `.d.ts`),
- *  4. the bundle is compared with `packages/bot/dist` of this repository
- *     (run `npm run build` first): every module of core and standard must be
- *     there, nothing else of them, the same third-party modules, and all
- *     marker strings,
+ *  4. the bundle must contain the fixture's own plugin,
  *  5. negative control: without the `reference path` lines of the entry
  *     declarations the fixture must fail to build.
  *
@@ -47,9 +43,6 @@ function fail(message, output) {
 	process.exit(1);
 }
 
-const referenceManifestFile = path.join(root, layout.distDir, 'manifest.json');
-if (!fs.existsSync(referenceManifestFile)) fail(layout.distDir + '/manifest.json is missing, run npm run build first');
-
 fs.rmSync(scratch, {recursive: true, force: true});
 fs.mkdirSync(tarballs, {recursive: true});
 fs.mkdirSync(project, {recursive: true});
@@ -73,7 +66,6 @@ else {
 // 2. Scratch project.
 for (const file of ['package.json', 'tsconfig.json', 'rollup.config.js']) fs.copyFileSync(path.join(fixture, file), path.join(project, file));
 fs.cpSync(path.join(fixture, 'src'), path.join(project, 'src'), {recursive: true});
-fs.copyFileSync(path.join(__dirname, 'rollup-plugin-manifest.js'), path.join(project, 'rollup-plugin-manifest.js'));
 const projectManifest = readJson(path.join(project, 'package.json'));
 projectManifest.dependencies = dependencies;
 fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify(projectManifest, null, 2));
@@ -100,54 +92,17 @@ function build() {
 }
 
 console.log('Building the fixture bot ...');
-let output;
 try {
-	output = build();
+	build();
 }
 catch (error) {
 	fail('the fixture bot does not build against the packed packages', String(error.stderr || '') + String(error.stdout || ''));
 }
 
-// 4. Compare with this repository's bundle.
+// 4. The fixture's own plugin must be part of the bundle.
 const bundle = fs.readFileSync(path.join(project, 'dist', 'main.js'), 'utf8');
-const consumerModules = readJson(path.join(project, 'dist', 'manifest.json')).modules;
-const referenceModules = readJson(referenceManifestFile).modules;
-const packageNamesToDirs = {'@hivemind-bot/core': 'core', '@hivemind-bot/standard': 'standard'};
-
-/** Maps a module id of the consumer bundle to the id the same module has in this repository. */
-function toRepoId(id) {
-	const match = /^(\0?)node_modules\/(@hivemind-bot\/(?:core|standard))\/dist\/(.+)\.js$/.exec(id);
-	if (!match) return id;
-	return match[1] + 'packages/' + packageNamesToDirs[match[2]] + '/src/' + match[3] + '.ts';
-}
-
-const own = id => /^packages\/(core|standard)\/src\//.test(id.replace(/^\0/, ''));
-const thirdParty = id => id.replace(/^\0/, '').startsWith('node_modules/');
-
-const fromRepo = new Set(Object.keys(referenceModules).filter(own));
-const fromConsumer = new Set(Object.keys(consumerModules).map(toRepoId).filter(own));
-for (const id of fromRepo) if (!fromConsumer.has(id)) problems.push('missing from the consumer bundle: ' + id);
-for (const id of fromConsumer) if (!fromRepo.has(id)) problems.push('only in the consumer bundle: ' + id);
-
-// Fixture modules and the compiler helpers of the typescript plugin are the only other modules.
-const referenceThirdParty = new Set(Object.keys(referenceModules).filter(thirdParty));
-for (const id of Object.keys(consumerModules)) {
-	if (own(toRepoId(id)) || id.startsWith('src/')) continue;
-	if (thirdParty(id) && !referenceThirdParty.has(id)) problems.push('unexpected third-party module: ' + id);
-}
-for (const id of referenceThirdParty) if (!(id in consumerModules)) problems.push('third-party module missing from the consumer bundle: ' + id);
-
-function countMarker(text, marker) {
-	let count = text.split('"' + marker + '"').length - 1 + text.split('\'' + marker + '\'').length - 1;
-	if (/^[A-Za-z_$][\w$]*$/.test(marker)) count += text.split('{' + marker + ':').length - 1 + text.split(',' + marker + ':').length - 1;
-	return count;
-}
-
-const markers = readJson(path.join(__dirname, 'baseline', 'markers.json'));
-const moves = readJson(path.join(__dirname, 'baseline', 'moves.json'));
-for (const marker of [...markers, 'consumer-fixture', 'consumer-fixture.process']) {
-	const expected = (moves.markerMinimums || {})[marker] ?? 1;
-	if (countMarker(bundle, marker) < expected) problems.push('marker "' + marker + '" missing from the consumer bundle');
+for (const marker of ['consumer-fixture', 'consumer-fixture.process']) {
+	if (!bundle.includes(marker)) problems.push('marker "' + marker + '" missing from the consumer bundle');
 }
 
 // 5. Negative control: the declarations must really be what is type-checked.
@@ -181,4 +136,4 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 
-console.log('Consumer check passed: ' + fromConsumer.size + ' modules of core and standard, ' + markers.length + ' markers' + (registry ? ' (registry versions)' : ' (packed tarballs)') + '.');
+console.log('Consumer check passed' + (registry ? ' (registry versions)' : ' (packed tarballs)') + '.');

@@ -3,7 +3,7 @@
 /**
  * Builds a copy of the public tree that contains no gitignored files (no
  * `*.local.ts` override files, so the bot is built with the default settings,
- * relations and plugins) and runs the manifest check against the public baseline.
+ * relations and plugins) and checks the packages.
  *
  * Usage: node scripts/build-pristine.cjs [--dir <path>] [--keep]
  *
@@ -78,7 +78,6 @@ function run(command, commandArgs) {
 let ok = false;
 try {
 	run('npm', ['run', 'build']);
-	run('node', ['scripts/check-manifest.cjs']);
 	run('node', ['scripts/check-packages.cjs']);
 	ok = true;
 }

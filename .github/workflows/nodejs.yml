@@ -21,7 +21,7 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - run: npm install
     - run: npm run build --if-present
-    - name: Verify bundle and layering
+    - name: Verify layering and packages
       run: npm run check
     - name: Run linter
       run: |
