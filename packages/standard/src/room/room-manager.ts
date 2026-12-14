@@ -125,8 +125,9 @@ export default class RoomManager {
 	runLogic() {
 		delete this.memory.runNextTick;
 		if (!this.roomPlanner) return;
-		if (!this.roomPlanner.isPlanningFinished()) {
-			// Make sure to reset feature flags when room planner is running.
+		if (!this.roomPlanner.isPlanningFinished() || !this.roomPlanner.hasRoomPlan()) {
+			// Make sure to reset feature flags when room planner is running, or is
+			// still waiting for intel before it starts planning.
 			this.featureFlags.reset();
 
 			return;

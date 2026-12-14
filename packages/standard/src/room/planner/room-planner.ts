@@ -36,9 +36,18 @@ function setGenerator(roomName, generator: RoomPlanGenerator) {
 	generatorCache[roomName] = generator;
 }
 
+// Maximum number of ticks to wait for intel on all adjacent rooms before
+// generating a room plan anyway (e.g. if a room cannot be reached by scouts).
+const ADJACENT_INTEL_TIMEOUT = 3000;
+
+// Intel older than this is treated as missing, same as in the adjacent room
+// safety calculation.
+const ADJACENT_INTEL_MAX_AGE = 100_000;
+
 export interface RoomPlannerMemory {
 	drawDebug: number;
 	lastRun: number;
+	waitingForIntelSince?: number;
 	adjacentSafe: Record<string, boolean>;
 	adjacentSafeRooms: string[];
 }
@@ -129,8 +138,70 @@ export default class RoomPlanner {
 	}
 
 	startRoomPlanGeneration() {
+		// Planning before the surroundings are known leads to plans that need to
+		// be thrown away (along with the structures built from them) as soon as
+		// scouts report back.
+		if (!this.canStartRoomPlanGeneration()) return;
+
 		this.generator = new RoomPlanGenerator(this.roomName, this.roomPlannerVersion);
 		setGenerator(this.roomName, this.generator);
+	}
+
+	/**
+	 * Checks whether enough is known about the surroundings to plan this room.
+	 *
+	 * Room plans depend on which exits lead to safe rooms, which can only be
+	 * determined with intel on all adjacent rooms. Gives up waiting after a
+	 * while so unreachable rooms can't block planning forever.
+	 *
+	 * @return {boolean}
+	 *   True if a room plan may be generated now.
+	 */
+	canStartRoomPlanGeneration(): boolean {
+		const missing = this.getAdjacentRoomsWithoutIntel();
+		if (missing.length === 0) {
+			delete this.memory.waitingForIntelSince;
+			return true;
+		}
+
+		if (!this.memory.waitingForIntelSince) {
+			this.memory.waitingForIntelSince = Game.time;
+			hivemind.log('room plan', this.roomName).info('Waiting for intel on adjacent rooms before planning:', missing.join(', '));
+		}
+
+		if (Game.time - this.memory.waitingForIntelSince > ADJACENT_INTEL_TIMEOUT) {
+			// Keep the timestamp so we don't wait again until this plan is done.
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Lists rooms connected to this one by an exit that we have no intel on.
+	 *
+	 * @return {string[]}
+	 *   Names of adjacent rooms without (recent) intel.
+	 */
+	getAdjacentRoomsWithoutIntel(): string[] {
+		let exits: Record<string, string> = getRoomIntel(this.roomName).getExits();
+		if (_.size(exits) === 0) {
+			// Intel on this room itself is not available yet.
+			exits = Game.map.describeExits(this.roomName) || {};
+		}
+
+		const ownStatus = Game.map.getRoomStatus(this.roomName).status;
+		const missing: string[] = [];
+		for (const roomName of _.values<string>(exits)) {
+			// Scouts can't enter closed rooms or rooms in a different zone (e.g.
+			// outside of a respawn area), so we'll never have intel on those.
+			if (Game.map.getRoomStatus(roomName).status !== ownStatus) continue;
+			if (getRoomIntel(roomName).getAge() <= ADJACENT_INTEL_MAX_AGE) continue;
+
+			missing.push(roomName);
+		}
+
+		return missing;
 	}
 
 	continueRoomPlanGeneration() {
@@ -149,6 +220,7 @@ export default class RoomPlanner {
 		this.generator.outputScores();
 		this.activeRoomPlan = this.generator.getRoomPlan();
 		setRoomPlanFor(this.roomName, this.activeRoomPlan, this.roomPlannerVersion);
+		delete this.memory.waitingForIntelSince;
 		hivemind.log('rooms', this.roomName).info('Stored room plan for room ' + this.roomName);
 		delete this.generator;
 		setGenerator(this.roomName, null);
@@ -187,6 +259,10 @@ export default class RoomPlanner {
 		for (const dir in newStatus.directions) {
 			if (newStatus.directions[dir] !== this.memory.adjacentSafe[dir]) {
 				// Status has changed, recalculate building positioning.
+				// If we can't plan yet, keep the old status so the change is detected
+				// again on the next check.
+				if (!this.canStartRoomPlanGeneration()) return;
+
 				hivemind.log('room plan', this.roomName).debug('changed adjacent room status!');
 				hivemind.log('room plan', this.roomName).notify(
 					'🛡 Exit safety has changed!\n\n'
