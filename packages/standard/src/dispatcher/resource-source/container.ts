@@ -15,8 +15,23 @@ export default class ContainerSource extends StructureSource<ContainerSourceTask
 		return 'container';
 	}
 
-	getHighestPriority() {
+	getHighestPriority(context?: ResourceSourceContext) {
+		// Builders that are upgrading boost the controller container above the
+		// regular maximum, so the dispatcher must not skip this provider in favor
+		// of lower-priority options from providers that are checked earlier.
+		if (context && this.prefersControllerContainer(context.creep)) return 5;
+
 		return 4;
+	}
+
+	/**
+	 * Checks if a creep is a builder that is upgrading (or refilling to upgrade).
+	 */
+	private prefersControllerContainer(creep: Creep): boolean {
+		if (creep.memory.role !== 'builder') return false;
+
+		const builderMemory = creep.memory as BuilderCreepMemory;
+		return Boolean(builderMemory.upgrading || builderMemory.upgradeIntent);
 	}
 
 	getTasks(context: ResourceSourceContext) {
@@ -57,12 +72,9 @@ export default class ContainerSource extends StructureSource<ContainerSourceTask
 			// Builders that are upgrading (or are refilling in order to upgrade) should
 			// strongly prefer the controller container, since it is right next to
 			// their work target.
-			const builderMemory = creep.memory as BuilderCreepMemory;
-			if (
-				container.id === this.room.memory.controllerContainer
-				&& creep.memory.role === 'builder'
-				&& (builderMemory.upgrading || builderMemory.upgradeIntent)
-			) {
+			const isPreferredControllerContainer = container.id === this.room.memory.controllerContainer
+				&& this.prefersControllerContainer(creep);
+			if (isPreferredControllerContainer) {
 				option.priority = 5;
 				option.weight += 10;
 			}
@@ -99,7 +111,12 @@ export default class ContainerSource extends StructureSource<ContainerSourceTask
 				break;
 			}
 
-			option.priority -= this.room.getCreepsWithOrder('container', container.id).length * 3;
+			// Spread creeps over multiple containers, but not when it is the
+			// controller container: Withdrawing is instant, and the alternative
+			// sources are far away from the upgrade target.
+			if (!isPreferredControllerContainer) {
+				option.priority -= this.room.getCreepsWithOrder('container', container.id).length * 3;
+			}
 
 			options.push(option);
 		}
