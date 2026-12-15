@@ -170,6 +170,10 @@ const settings: SettingsObject = {
 	maxVisitorsPerUser: 0,
 	dismantleUnwantedRamparts: true,
 
+	// While a room has at least this many ticks of safe mode left (and safe mode
+	// is not on cooldown), building towers and ramparts is delayed.
+	safemodeBuildBuffer: 2000,
+
 	// Saves statistics about the time it takes to reach certain milestones.
 	// Available in `Memory.roomStats`.
 	recordRoomStats: true,

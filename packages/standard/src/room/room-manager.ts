@@ -471,12 +471,29 @@ export default class RoomManager {
 
 	manageTowers() {
 		this.removeUnplannedStructures('tower', STRUCTURE_TOWER, 1);
+
+		// Towers are not needed while safe mode protects the room.
+		if (this.isProtectedBySafemode()) return;
+
 		const maxTowers = CONTROLLER_STRUCTURES[STRUCTURE_TOWER][this.room.controller.level];
 		for (let i = 0; i < maxTowers; i++) {
 			this.buildPlannedStructures(`tower.${i}`, STRUCTURE_TOWER, pos => this.roomPlanner.isPlannedLocation(pos, 'tower'));
 		}
 
 		this.buildPlannedStructures('tower', STRUCTURE_TOWER);
+	}
+
+	/**
+	 * Checks if safe mode will protect the room long enough that defensive
+	 * structures can be built later.
+	 *
+	 * This is the case if the remaining safe mode time exceeds the configured
+	 * `safemodeBuildBuffer` and safe mode is not on cooldown (so it can still be
+	 * activated again once it runs out).
+	 */
+	isProtectedBySafemode(): boolean {
+		const currentSafemode = this.room.controller.safeMode ?? 0;
+		return currentSafemode > 0 && currentSafemode >= hivemind.settings.get('safemodeBuildBuffer') && !this.room.controller.safeModeCooldown;
 	}
 
 	manageSpawns() {
@@ -506,8 +523,7 @@ export default class RoomManager {
 		// @todo We might be able to get away with not building ramparts as long as
 		// we still have a safemode remaining, it's not on cooldown, and no other
 		// room of ours is safemoded.
-		const currentSafemode = this.room.controller.safeMode ?? 0;
-		if (this.room.controller.level >= 3 && (currentSafemode < 2000 || this.room.controller.safeModeCooldown)) {
+		if (this.room.controller.level >= 3 && !this.isProtectedBySafemode()) {
 			// Make sure all requested main ramparts are built.
 			this.buildPlannedStructures('rampart', STRUCTURE_RAMPART, pos => !this.roomPlanner.isPlannedLocation(pos, 'rampart.ramp'));
 

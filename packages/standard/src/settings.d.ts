@@ -67,6 +67,8 @@ interface SettingsObject {
 	prioritizeFunnelingToRCL8: boolean;
 	rampartWhitelistedUsers: string[];
 	recordRoomStats: boolean;
+	// Remaining safe mode ticks above which building towers and ramparts is delayed.
+	safemodeBuildBuffer: number;
 	remoteMineRoomFilter?: (roomName: string) => boolean;
 	showHeapVisuals: boolean;
 	roomIntelCacheDuration: number;
