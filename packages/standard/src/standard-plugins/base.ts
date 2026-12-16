@@ -45,6 +45,7 @@ import type SpawnRole from '../spawn-role/spawn-role';
 import ResourceLevelManager from '../room/resource-level-manager';
 import ResourcesReport from '../report/resources';
 import RolesReport from '../report/roles';
+import RoomManagerFactory from '../room/room-manager-factory';
 import RoomPolicy from '../policy/room-policy';
 import RoomSignGenerator from '../room/sign-generator';
 import RoomSignManager from '../room/sign-manager';
@@ -102,6 +103,7 @@ declare global {
 		ResourceLevelManager: ResourceLevelManager;
 		ResourcesReport: ResourcesReport;
 		RolesReport: RolesReport;
+		RoomManagerFactory: RoomManagerFactory;
 		RoomPolicy: RoomPolicy;
 		RoomSignGenerator: RoomSignGenerator;
 		RoomSignManager: RoomSignManager;
@@ -154,6 +156,7 @@ export const standardBase = definePlugin({
 		));
 		container.set('ResourcesReport', () => new ResourcesReport());
 		container.set('RolesReport', () => new RolesReport());
+		container.set('RoomManagerFactory', () => new RoomManagerFactory());
 		container.set('RoomPolicy', () => new RoomPolicy());
 		container.set('RoomSignGenerator', () => new RoomSignGenerator());
 		container.set('RoomSignManager', (c) => new RoomSignManager(c.get('RoomSignGenerator')));

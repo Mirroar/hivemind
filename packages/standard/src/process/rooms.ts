@@ -5,7 +5,6 @@ import interShard from '../intershard';
 import OwnedRoomProcess from './rooms/owned';
 import Process from '@hivemind-bot/core/process/process';
 import RoomIntelProcess from './rooms/intel';
-import RoomManager from '../room/room-manager';
 import RoomManagerProcess from './rooms/owned/manager';
 import RoomPlanner from '../room/planner/room-planner';
 import settings from '@hivemind-bot/core/settings-manager';
@@ -111,7 +110,7 @@ export default class RoomsProcess extends Process {
 		if (Game.rooms[roomName]) {
 			const room = Game.rooms[roomName];
 			room.roomPlanner = roomPlanner;
-			room.roomManager = new RoomManager(room);
+			room.roomManager = container.get('RoomManagerFactory').create(room);
 
 			const prioritizeRoomManager = room.roomManager.shouldRunImmediately();
 			hivemind.runSubProcess('rooms_manager', () => {

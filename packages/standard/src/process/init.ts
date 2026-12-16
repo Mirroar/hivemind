@@ -1,8 +1,8 @@
 import Process from '@hivemind-bot/core/process/process';
 import BoostManager from '../boost-manager';
 import cache from '@hivemind-bot/core/utils/cache';
+import container from '@hivemind-bot/core/utils/container';
 import hivemind from '@hivemind-bot/core/hivemind';
-import RoomManager from '../room/room-manager';
 import RoomPlanner from '../room/planner/room-planner';
 
 import MiningOperation from '../operation/remote-mining';
@@ -73,7 +73,7 @@ export default class InitProcess extends Process {
 			if (room.isMine()) {
 				if (hivemind.segmentMemory.isReady()) {
 					room.roomPlanner = new RoomPlanner(room.name);
-					room.roomManager = new RoomManager(room);
+					room.roomManager = container.get('RoomManagerFactory').create(room);
 				}
 				room.boostManager = new BoostManager(room);
 				room.boostManager.manageBoostLabs();
