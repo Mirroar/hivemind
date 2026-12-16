@@ -748,7 +748,7 @@ export default class ExpandProcess extends Process {
 
 		// Destroy nuker for some extra resources.
 		// Make sure terminal is somewhat empty beforehand.
-		if (room.nuker && room.terminal && room.terminal.store.getFreeCapacity() > room.nuker.store.getUsedCapacity(RESOURCE_ENERGY)) {
+		if (room.nuker && room.terminal && room.terminal.store.getFreeCapacity() > room.nuker.store.getUsedCapacity(RESOURCE_ENERGY) * 0.9) {
 			room.nuker.destroy();
 			return;
 		}
@@ -760,7 +760,7 @@ export default class ExpandProcess extends Process {
 		const filledRuins = room.find(FIND_RUINS, {filter: ruin => ruin.store.getUsedCapacity() > 100});
 		if (filledRuins?.length > 0) return;
 
-		const droppedResources = room.find(FIND_DROPPED_RESOURCES, {filter: resource => resource.amount > 100});
+		const droppedResources = room.find(FIND_DROPPED_RESOURCES, {filter: resource => resource.amount > 100 && resource.resourceType !== RESOURCE_ENERGY});
 		if (droppedResources?.length > 0) return;
 
 		// Alright, this is it, flipping the switch!

@@ -76,9 +76,9 @@ export default class OperatorRole extends Role {
 
 		if (this.creep.memory.newTargetRoom) {
 			delete this.creep.memory.singleRoom;
+			this.generateOps();
+
 			if (this.moveToTargetRoom()) {
-				// Keep generating ops.
-				this.generateOps();
 				return;
 			}
 

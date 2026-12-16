@@ -42,6 +42,8 @@ export default class ScoutSpawnRole extends SpawnRole {
 			const options: ScoutSpawnOption[] = [];
 			this.addIntershardSpawnOptions(room, options);
 
+			if (room.isEvacuating()) return options;
+
 			// Don't spawn scouts in quick succession.
 			// If they die immediately, they might be running into enemies right outside
 			// of the room.
