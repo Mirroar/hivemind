@@ -211,6 +211,7 @@ declare const STRUCTURE_NUKER: STRUCTURE_NUKER;
 declare const STRUCTURE_FACTORY: STRUCTURE_FACTORY;
 declare const STRUCTURE_INVADER_CORE: STRUCTURE_INVADER_CORE;
 declare const STRUCTURE_PORTAL: STRUCTURE_PORTAL;
+declare const STRUCTURE_TERMINAL_NODE: STRUCTURE_TERMINAL_NODE;
 
 declare const RESOURCE_ENERGY: RESOURCE_ENERGY;
 declare const RESOURCE_POWER: RESOURCE_POWER;
@@ -418,6 +419,9 @@ declare const TERMINAL_COOLDOWN: number;
 declare const TERMINAL_HITS: number;
 declare const TERMINAL_SEND_COST: number;
 declare const TERMINAL_MIN_SEND: number;
+
+declare const TERMINAL_NODE_HITS: number;
+declare const TERMINAL_NODE_REPAIR_PER_TICK: number;
 
 declare const CONTAINER_HITS: number;
 declare const CONTAINER_CAPACITY: number;
@@ -2321,7 +2325,8 @@ type StructureConstant =
     | STRUCTURE_CONTROLLER
     | STRUCTURE_POWER_BANK
     | STRUCTURE_PORTAL
-    | STRUCTURE_INVADER_CORE;
+    | STRUCTURE_INVADER_CORE
+    | STRUCTURE_TERMINAL_NODE;
 
 type STRUCTURE_EXTENSION = "extension";
 type STRUCTURE_RAMPART = "rampart";
@@ -2344,6 +2349,7 @@ type STRUCTURE_NUKER = "nuker";
 type STRUCTURE_FACTORY = "factory";
 type STRUCTURE_INVADER_CORE = "invaderCore";
 type STRUCTURE_PORTAL = "portal";
+type STRUCTURE_TERMINAL_NODE = "terminalNode";
 
 // Terrain mask constants
 type TERRAIN_MASK_WALL = 1;
@@ -2852,6 +2858,21 @@ interface GameMap {
      *                   want to calculate the trade or terminal send cost. Default is false.
      */
     getRoomLinearDistance(roomName1: string, roomName2: string, continuous?: boolean): number;
+    /**
+     * Check whether terminals in the two rooms can trade with each other in the current tick, using
+     * `StructureTerminal.send` or `Game.market.deal`. Neither room needs vision or a terminal.
+     *
+     * A room is connected to itself and to the rooms that share a side with it. Other rooms are connected when each of
+     * them shares a side with a room that has an active terminal node, and these two nodes belong to one chain of active
+     * nodes in rooms sharing sides. The terminal rooms' own nodes do not count, and rooms that only meet at a corner are
+     * not joined. The chain can't leave the world.
+     *
+     * The result is fixed for the tick: it is based on the nodes that were active at the start of the tick.
+     * @param roomName1 The name of the first room.
+     * @param roomName2 The name of the second room.
+     * @returns A boolean value. It is `false` when a room name is invalid or the room lies outside the world.
+     */
+    hasTerminalConnection(roomName1: string, roomName2: string): boolean;
     /**
      * Get terrain type at the specified room position. This method works for any room in the world even if you have no access to it.
      * @param x X position in the room.
@@ -5575,6 +5596,45 @@ interface StructureTerminalConstructor extends _Constructor<StructureTerminal>, 
 declare const StructureTerminal: StructureTerminalConstructor;
 
 /**
+ * A non-player structure that relays terminal transfers. Every room of the world has one terminal node in a wall tile.
+ *
+ * Terminals in rooms that share a side communicate directly. Transfers and market deals between other rooms need active
+ * nodes: a room sharing a side with each of the two rooms must have an active node, and these nodes must be joined into
+ * one chain of active nodes in rooms sharing sides. Rooms that only meet at a corner are not joined. The chain may pass
+ * through any rooms, including closed rooms, whatever their walls, exits or owners. A terminal itself never joins two
+ * chains. Use `Game.map.hasTerminalConnection` to check whether two rooms are connected.
+ *
+ * Connectivity is fixed for each tick: all checks in a tick use the nodes that were active at the start of the tick.
+ * A node destroyed during a tick still relays transfers until the end of that tick, and a node that becomes active
+ * during a tick starts relaying in the next one.
+ *
+ * Creeps can damage nodes with melee and targeted ranged attacks, and towers and nukes can damage them as well. Players
+ * cannot repair, dismantle or destroy a node. Instead, a node repairs itself by `TERMINAL_NODE_REPAIR_PER_TICK` hits
+ * every tick, even in rooms without players, and stays active while damaged.
+ *
+ * A destroyed node leaves an ordinary ruin, which decays in 500 ticks. A nuke leaves no ruin. When a tick begins with
+ * neither a node nor its ruin in the room, a new node appears at a random wall tile and regrows by
+ * `TERMINAL_NODE_REPAIR_PER_TICK` hits every tick. It becomes active when it reaches full hits, 4,999 ticks after it
+ * appears, and relays transfers from the next tick.
+ *
+ * Hits: 2,000,000. Self-repair: 400 hits per tick. Ruin decay: 500 ticks. Regrowth: 5,000 ticks from appearance to
+ * relaying transfers.
+ */
+interface StructureTerminalNode extends Structure<STRUCTURE_TERMINAL_NODE> {
+    readonly prototype: StructureTerminalNode;
+
+    /**
+     * Check whether this structure can be used. A terminal node can be used while it is active: it is inactive while it
+     * regrows after a respawn.
+     */
+    isActive(): boolean;
+}
+
+interface StructureTerminalNodeConstructor extends _Constructor<StructureTerminalNode>, _ConstructorById<StructureTerminalNode> {}
+
+declare const StructureTerminalNode: StructureTerminalNodeConstructor;
+
+/**
  * Contains up to 2,000 resource units. Can be constructed in neutral rooms. Decays for 5,000 hits per 100 ticks.
  */
 interface StructureContainer extends Structure<STRUCTURE_CONTAINER> {
@@ -5761,7 +5821,7 @@ type AnyStoreStructure =
 /**
  * A discriminated union on Structure.type of all structure types
  */
-type AnyStructure = AnyOwnedStructure | StructureContainer | StructurePortal | StructureRoad | StructureWall;
+type AnyStructure = AnyOwnedStructure | StructureContainer | StructurePortal | StructureRoad | StructureTerminalNode | StructureWall;
 
 /**
  * Map of structure constant to the concrete structure class
@@ -5788,6 +5848,7 @@ interface ConcreteStructureMap {
     [STRUCTURE_POWER_BANK]: StructurePowerBank;
     [STRUCTURE_PORTAL]: StructurePortal;
     [STRUCTURE_INVADER_CORE]: StructureInvaderCore;
+    [STRUCTURE_TERMINAL_NODE]: StructureTerminalNode;
 }
 
 /**
