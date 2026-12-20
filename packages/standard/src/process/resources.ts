@@ -4,6 +4,7 @@ import container from '@hivemind-bot/core/utils/container';
 import hivemind from '@hivemind-bot/core/hivemind';
 import Process from '@hivemind-bot/core/process/process';
 import utilities from '../utilities';
+import {hasTerminalConnection} from '../utils/terminal-connection';
 import type {TransportRouteOption} from '../empire/trade-route-manager';
 
 /**
@@ -22,6 +23,12 @@ export default class ResourcesProcess extends Process {
 
 	transportResources(routes: TransportRouteOption[]) {
 		const manager = container.get('TradeRouteManager');
+
+		// Terminals can only trade along chains of active terminal nodes, so
+		// ignore routes that can't be served this tick instead of blocking
+		// terminals with preparations for impossible trades.
+		routes = routes.filter(route => route.source === route.target || hasTerminalConnection(route.source, route.target));
+
 		let best = utilities.getBestOption(routes);
 		while (best) {
 			const room = Game.rooms[best.source];

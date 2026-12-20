@@ -2,6 +2,7 @@ import {ENEMY_STRENGTH_NONE} from '../room-defense';
 import ResourceLevelManager from '../room/resource-level-manager';
 import cache from '@hivemind-bot/core/utils/cache';
 import {getResourcesIn} from '../utils/store';
+import {hasTerminalConnection} from '../utils/terminal-connection';
 
 export interface TransportRouteOption {
 	priority: number;
@@ -62,6 +63,9 @@ export default class TradeRouteManager {
 					if (roomName === roomName2) return;
 					if (!roomState2.canTrade) return;
 
+					// Terminals can only trade along chains of active terminal nodes.
+					if (!hasTerminalConnection(roomName, roomName2)) return;
+
 					const room2 = Game.rooms[roomName2];
 					
 					// Make sure target has space left.
@@ -113,6 +117,9 @@ export default class TradeRouteManager {
 		const requests = this.getCurrentResourceRequests(resourceType);
 		for (const roomName2 in requests) {
 			const info = requests[roomName2];
+
+			// Terminals can only trade along chains of active terminal nodes.
+			if (!hasTerminalConnection(room.name, roomName2)) continue;
 
 			const tier = this.getResourceTier(resourceType);
 			const shouldReceiveResources

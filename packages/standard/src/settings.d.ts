@@ -75,6 +75,7 @@ interface SettingsObject {
 	roomScoutInterval: number;
 	scoutProcessInterval: number;
 	scoutSpawnPriority: number;
+	terminalConnectionCacheDuration?: number;
 	visualizeCreepMovement: boolean;
 	visualizeNavMesh: boolean;
 	visualizeRemoteMines: boolean;

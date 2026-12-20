@@ -8,6 +8,7 @@ import Process from '@hivemind-bot/core/process/process';
 import utilities from '../utilities';
 import {ENEMY_STRENGTH_NORMAL} from '../room-defense';
 import {getResourcesIn} from '../utils/store';
+import {hasTerminalConnection} from '../utils/terminal-connection';
 import container from '@hivemind-bot/core/utils/container';
 
 // Minimum value for a trade. Would be cool if this was a game constant.
@@ -667,6 +668,7 @@ export default class TradeProcess extends Process {
 		let bestOrder: Order;
 		_.each(orders, order => {
 			if (order.amount < 100) return;
+			if (!this.canDealWithOrder(order, roomName)) return;
 			const transactionCost = isIntershardResource(resourceType) ? 0 : Game.market.calcTransactionCost(1000, roomName, order.roomName);
 			const credits = 1000 * order.price;
 			const score = credits - (0.3 * transactionCost);
@@ -699,6 +701,7 @@ export default class TradeProcess extends Process {
 		let bestOrder: Order;
 		_.each(orders, order => {
 			if (order.amount < 100) return;
+			if (!this.canDealWithOrder(order, roomName)) return;
 			const transactionCost = isIntershardResource(resourceType) ? 0 : Game.market.calcTransactionCost(1000, roomName, order.roomName);
 			const credits = 1000 * order.price;
 			const score = credits + (0.3 * transactionCost);
@@ -710,6 +713,29 @@ export default class TradeProcess extends Process {
 		});
 
 		return bestOrder;
+	}
+
+	/**
+	 * Checks whether we can currently deal with an order from one of our rooms.
+	 *
+	 * Deals between rooms of the same shard are limited by chains of active
+	 * terminal nodes, so orders in unconnected rooms can't be dealt with this
+	 * tick and must not be attempted.
+	 *
+	 * @param {Order} order
+	 *   The order to check.
+	 * @param {string} roomName
+	 *   Name of our room that would execute the deal.
+	 *
+	 * @return {boolean}
+	 *   True if the order can be dealt with from the given room this tick.
+	 */
+	canDealWithOrder(order: Order, roomName: string): boolean {
+		// Account-bound resources are traded without involving a terminal.
+		if (isIntershardResource(order.resourceType)) return true;
+		if (!roomName || !order.roomName) return false;
+
+		return hasTerminalConnection(roomName, order.roomName);
 	}
 
 	/**

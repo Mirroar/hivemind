@@ -185,6 +185,11 @@ const settings: SettingsObject = {
 	allowBuyingPixels: false,
 	allowSellingPower: true,
 	allowSellingOps: true,
+	// Number of ticks to cache whether two rooms are connected by terminal
+	// nodes. Connection status changes rarely, and trades with rooms that lost
+	// their connection in the meantime simply fail. This is twice the interval
+	// of the `empire.trade` process. Use 0 to only cache for the current tick.
+	terminalConnectionCacheDuration: 40,
 };
 
 export default settings;
